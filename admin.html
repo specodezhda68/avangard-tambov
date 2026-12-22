@@ -1,0 +1,1188 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кабинет продавца — Спецодежда и огнетушители</title>
+<style>
+  :root {
+    --bg: #f2f4f7;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #004b8d;
+    --primary-hover: #003a6e;
+    --green: #16a34a;
+    --red: #dc2626;
+    --orange: #ea580c;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+
+  /* Вход */
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .auth-card { background: var(--card); padding: 32px; border-radius: 16px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: center; }
+  .auth-logo { width: 52px; height: 52px; background: var(--primary); color: #fff; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; margin-bottom: 12px; }
+  .auth-card h2 { margin: 0 0 6px; font-size: 20px; }
+  .auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+
+  /* Основной интерфейс */
+  .app { display: none; min-height: 100vh; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+  .brand-badge { background: var(--primary); color: #fff; padding: 5px 9px; border-radius: 8px; font-size: 14px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .layout { display: grid; grid-template-columns: 250px 1fr; gap: 20px; max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Сайдбар категорий (как на Авито/WB) */
+  .sidebar { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid var(--border); height: fit-content; position: sticky; top: 74px; }
+  .sidebar-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 10px; }
+  .cat-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: none; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text); text-align: left; font-weight: 500; transition: 0.15s; }
+  .cat-btn:hover { background: #f3f4f6; }
+  .cat-btn.active { background: #eff6ff; color: var(--primary); font-weight: 700; }
+  .cat-count { background: #f3f4f6; color: var(--muted); font-size: 11.5px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+  .cat-btn.active .cat-count { background: #dbeafe; color: var(--primary); }
+
+  /* Рабочая область */
+  .main { display: flex; flex-direction: column; gap: 14px; }
+  .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search-box { flex: 1; min-width: 220px; position: relative; }
+  .search-box input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; outline: none; }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+
+  /* Табы статусов */
+  .status-tabs { display: flex; gap: 6px; }
+  .stab { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .stab.active { background: #111827; color: #fff; border-color: #111827; }
+
+  /* Карточки товаров (в стиле Авито) */
+  .item-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; align-items: center; transition: 0.15s; }
+  .item-card:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+  .item-thumb { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; background: #f3f4f6; border: 1px solid var(--border); }
+  .item-info { min-width: 0; }
+  .item-name { font-size: 15px; font-weight: 700; margin: 0 0 4px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .badge { padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+  .badge-in { background: #dcfce7; color: #166534; }
+  .badge-order { background: #fef3c7; color: #92400e; }
+  .badge-hide { background: #fee2e2; color: #991b1b; }
+  .item-price { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 4px; }
+  .item-price span { font-size: 13px; color: var(--muted); text-decoration: line-through; font-weight: 500; margin-left: 6px; }
+  .item-actions { display: flex; gap: 6px; align-items: center; }
+
+  /* Кнопки */
+  .btn { padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-light { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: #fee2e2; color: var(--red); }
+
+  /* Боковая панель редактирования (Drawer) */
+  .drawer-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 50; display: none; justify-content: flex-end; }
+  .drawer-bg.open { display: flex; }
+  .drawer { background: #fff; width: 100%; max-width: 480px; height: 100vh; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: -8px 0 30px rgba(0,0,0,0.12); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .drawer-head h3 { margin: 0; font-size: 18px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12.5px; font-weight: 700; color: #374151; }
+  .field input, .field select, .field textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drawer-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; z-index: 100; }
+  .empty { text-align: center; padding: 48px 20px; background: #fff; border-radius: 14px; border: 1px dashed #cbd5e1; color: var(--muted); }
+</style>
+<link id="site-custom-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b2545%27/%3E%3Ctext x=%2732%27 y=%2741%27 text-anchor=%27middle%27 fill=%27%23ffffff%27 font-family=%27Arial,sans-serif%27 font-size=%2726%27 font-weight=%27bold%27%3E%D0%A1%D0%9E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="auth-wrap" id="authBox">
+  <div class="auth-card">
+    <div class="auth-logo">СО</div>
+    <h2>Кабинет продавца</h2>
+    <p>Управление каталогом магазина «Спецодежда и огнетушители»</p>
+    <div class="field" style="margin-bottom:12px;">
+      <input type="password" id="passInput" placeholder="Пароль (по умолчанию 1234)">
+    </div>
+    <button class="btn btn-primary" id="loginBtn" style="width:100%;justify-content:center;">Войти в кабинет</button>
+  </div>
+</div>
+
+<div class="app" id="appBox">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">СО</span>
+      <span>Кабинет продавца</span>
+    </div>
+    <div class="top-actions">
+      <label class="btn btn-light" style="cursor:pointer;">
+        📂 Загрузить products.json
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+      </label>
+      <button class="btn btn-green" id="addBtn">+ Добавить товар</button>
+      <button class="btn btn-primary" id="exportBtn">💾 Сохранить на сайт</button>
+      <a href="index.html" class="btn btn-light">← На сайт</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Категории</div>
+      <div id="catMenu"></div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Поиск по названию, артикулу или файлу фото...">
+        </div>
+        <div class="status-tabs">
+          <button class="stab active" data-st="all">Все</button>
+          <button class="stab" data-st="in">В наличии</button>
+          <button class="stab" data-st="order">Под заказ</button>
+          <button class="stab" data-st="hide">Скрытые</button>
+        </div>
+      </div>
+
+      <div id="itemList" class="item-list"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Боковая панель редактирования -->
+<div class="drawer-bg" id="drawerBg">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Редактирование товара</h3>
+      <button class="btn btn-light" id="closeDrawerBtn" style="padding:5px 10px;">×</button>
+    </div>
+
+    <div class="field">
+      <label>Название товара</label>
+      <input type="text" id="fName" maxlength="35" placeholder="Например: Огнетушитель ОП-4">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Категория</label>
+        <select id="fDept">
+          <option value="fire">Огнетушители и пож. инв.</option>
+          <option value="shoes">Спецобувь</option>
+          <option value="winter">Зима и демисезон</option>
+          <option value="summer">Рабочая форма (Лето)</option>
+          <option value="welder">Одежда сварщика</option>
+          <option value="signal">Сигнальная и влагост.</option>
+          <option value="siz">СИЗ и перчатки</option>
+          <option value="med">Медицина и HoReCa</option>
+          <option value="vitrine">Витрина / Хиты</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Статус объявления</label>
+        <select id="fStatus">
+          <option value="in">В наличии</option>
+          <option value="order">Под заказ</option>
+          <option value="hide">Скрыт</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Цена (₽)</label>
+        <input type="number" id="fPrice" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Старая цена (₽)</label>
+        <input type="number" id="fOldPrice" min="0" placeholder="Необязательно">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Путь к фото (например: фото/пожарка/1.jpg)</label>
+      <input type="text" id="fPhoto" placeholder="фото/пожарка/1.jpg">
+      <img id="fPreview" src="" onerror="this.style.display='none'" style="margin-top:6px;max-height:140px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#f9fafb;display:none;">
+    </div>
+
+    <div class="field">
+      <label>Краткое описание (для карточки)</label>
+      <textarea id="fShort" rows="3" placeholder="Основные характеристики и наличие..."></textarea>
+    </div>
+
+    <div class="drawer-foot">
+      <button class="btn btn-primary" id="saveItemBtn" style="flex:1;justify-content:center;">Применить</button>
+      <button class="btn btn-danger" id="deleteItemBtn">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEPTS = [
+  { id: 'all_clean', label: 'Все товары (без витрины)' },
+  { id: 'fire',      label: 'Огнетушители и пож.' },
+  { id: 'shoes',     label: 'Спецобувь' },
+  { id: 'winter',    label: 'Зима и демисезон' },
+  { id: 'summer',    label: 'Рабочая форма (Лето)' },
+  { id: 'welder',    label: 'Одежда сварщика' },
+  { id: 'signal',    label: 'Сигнальная' },
+  { id: 'siz',       label: 'СИЗ и перчатки' },
+  { id: 'med',       label: 'Медицина и HoReCa' },
+  { id: 'vitrine',   label: 'Витрина / Хиты' },
+];
+const DEPT_MAP = Object.fromEntries(DEPTS.map(d => [d.id, d.label]));
+
+window.items = []; var items = window.items;
+let activeDept = 'all_clean';
+let activeStatus = 'all';
+let editingIdx = -1;
+
+const esc = s => String(s || '').replace(/&/g,'&').replace(/"/g,'"').replace(/</g,'<').replace(/>/g,'>');
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+// Вход
+document.getElementById('loginBtn').onclick = () => {
+  if (document.getElementById('passInput').value === '1234') {
+    document.getElementById('authBox').style.display = 'none';
+    document.getElementById('appBox').style.display = 'block';
+    loadProducts();
+  } else {
+    alert('Неверный пароль');
+  }
+};
+document.getElementById('passInput').onkeydown = e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); };
+
+function loadProducts() {
+  fetch('products.json?v=' + Date.now())
+    .then(r => r.json())
+    .then(data => { items = Array.isArray(data) ? data : []; renderAll(); })
+    .catch(() => {
+      renderAll();
+      toast('Локально нажми «📂 Загрузить products.json»');
+    });
+}
+
+function getItemStatus(p) {
+  if (p.hidden) return 'hide';
+  if (p.status === 'order') return 'order';
+  return 'in';
+}
+
+function renderMenu() {
+  const menu = document.getElementById('catMenu');
+  menu.innerHTML = DEPTS.map(d => {
+    const cnt = d.id === 'all_clean'
+      ? items.filter(x => x.dept !== 'vitrine').length
+      : items.filter(x => x.dept === d.id).length;
+    return `<button class="cat-btn ${activeDept === d.id ? 'active' : ''}" data-dept="${d.id}">
+      <span>${d.label}</span>
+      <span class="cat-count">${cnt}</span>
+    </button>`;
+  }).join('');
+  menu.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.onclick = () => { activeDept = btn.dataset.dept; renderAll(); };
+  });
+}
+
+function renderList() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = document.getElementById('itemList');
+
+  const filtered = items.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+    if (activeDept === 'all_clean' && p.dept === 'vitrine') return false;
+    if (activeDept !== 'all_clean' && p.dept !== activeDept) return false;
+    if (activeStatus !== 'all' && getItemStatus(p) !== activeStatus) return false;
+    if (q && !(String(p.name||'').toLowerCase().includes(q) || String(p.photo||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">База товаров ещё не загружена.<br>Нажми <b>«📂 Загрузить products.json»</b> вверху справа или <b>«+ Добавить товар»</b>.</div>`;
+    return;
+  }
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty">В этой категории по вашему фильтру ничего не найдено.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(({ p, idx }) => {
+    const st = getItemStatus(p);
+    const badge = st === 'hide' ? '<span class="badge badge-hide">Скрыт</span>'
+                : st === 'order' ? '<span class="badge badge-order">Под заказ</span>'
+                : '<span class="badge badge-in">В наличии</span>';
+    const priceStr = p.price > 0 ? Number(p.price).toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу';
+    const oldStr = p.oldPrice ? `<span>${Number(p.oldPrice).toLocaleString('ru-RU')} ₽</span>` : '';
+    return `
+      <div class="item-card">
+        <img class="item-thumb" src="${esc(p.photo)}" onerror="this.style.opacity=0.25">
+        <div class="item-info">
+          <div class="item-name">${esc(p.name || 'Без названия')}</div>
+          <div class="item-meta">
+            ${badge}
+            <span>${DEPT_MAP[p.dept] || p.dept || ''}</span>
+          </div>
+          <div class="item-price">${priceStr}${oldStr}</div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-light" data-edit="${idx}">Редактировать</button>
+          <button class="btn btn-danger" data-del="${idx}" title="Удалить">×</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => openDrawer(Number(btn.dataset.edit)));
+  list.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => {
+      const i = Number(btn.dataset.del);
+      if (confirm('Удалить «' + (items[i].name || '') + '»?')) {
+        items.splice(i, 1);
+        renderAll();
+        toast('Товар удалён');
+      }
+    };
+  });
+}
+
+function renderAll() { renderMenu(); renderList(); }
+
+document.getElementById('searchInput').oninput = renderList;
+document.querySelectorAll('.stab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeStatus = btn.dataset.st;
+    renderList();
+  };
+});
+
+// Drawer
+const drawerBg = document.getElementById('drawerBg');
+function openDrawer(idx) {
+  editingIdx = idx;
+  const isNew = idx < 0;
+  const p = isNew ? {
+    id: Date.now(), dept: activeDept === 'all_clean' ? 'fire' : activeDept,
+    name: '', price: 0, oldPrice: null, photo: '', shortDesc: '', status: 'in', hidden: false
+  } : items[idx];
+
+  document.getElementById('drawerTitle').textContent = isNew ? 'Новый товар' : 'Редактирование товара';
+  document.getElementById('fName').value = p.name || '';
+  document.getElementById('fDept').value = p.dept || 'fire';
+  document.getElementById('fStatus').value = getItemStatus(p);
+  document.getElementById('fPrice').value = p.price || 0;
+  document.getElementById('fOldPrice').value = p.oldPrice || '';
+  document.getElementById('fPhoto').value = p.photo || '';
+  document.getElementById('fShort').value = p.shortDesc || '';
+  document.getElementById('deleteItemBtn').style.display = isNew ? 'none' : 'inline-flex';
+  updatePreview();
+  drawerBg.classList.add('open');
+}
+
+function updatePreview() {
+  const img = document.getElementById('fPreview');
+  const val = document.getElementById('fPhoto').value.trim();
+  if (val) { img.src = val; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+}
+document.getElementById('fPhoto').oninput = updatePreview;
+document.getElementById('closeDrawerBtn').onclick = () => drawerBg.classList.remove('open');
+drawerBg.onclick = e => { if (e.target === drawerBg) drawerBg.classList.remove('open'); };
+document.getElementById('addBtn').onclick = () => openDrawer(-1);
+
+document.getElementById('saveItemBtn').onclick = () => {
+  const st = document.getElementById('fStatus').value;
+  const oldP = document.getElementById('fOldPrice').value;
+  const data = {
+    name: document.getElementById('fName').value.trim() || 'Новый товар',
+    dept: document.getElementById('fDept').value,
+    status: st === 'order' ? 'order' : 'in',
+    hidden: st === 'hide',
+    price: Number(document.getElementById('fPrice').value) || 0,
+    oldPrice: oldP ? Number(oldP) : null,
+    photo: document.getElementById('fPhoto').value.trim(),
+    shortDesc: document.getElementById('fShort').value.trim(),
+      short_desc: document.getElementById('fShort').value.trim(),
+  };
+  if (editingIdx < 0) {
+    items.unshift({ id: Date.now(), brand: '', discount: '', fullDesc: data.shortDesc, specs: ['В наличии в магазине'], table: [['Наличие', 'В торговом зале']], ...data });
+    toast('Товар добавлен');
+  } else {
+    items[editingIdx] = { ...items[editingIdx], ...data };
+    toast('Изменения применены');
+  }
+  drawerBg.classList.remove('open');
+  renderAll();
+};
+
+document.getElementById('deleteItemBtn').onclick = () => {
+  if (editingIdx >= 0 && confirm('Удалить этот товар?')) {
+    items.splice(editingIdx, 1);
+    drawerBg.classList.remove('open');
+    renderAll();
+    toast('Товар удалён');
+  }
+};
+
+// Импорт / Экспорт
+document.getElementById('importFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { items = JSON.parse(reader.result); renderAll(); toast('Загружено товаров: ' + items.length); }
+    catch { alert('Ошибка чтения JSON файла'); }
+  };
+  reader.readAsText(file, 'utf-8');
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  fetch('/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json;charset=utf-8' },
+    body: JSON.stringify(items, null, 2)
+  })
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(() => toast('✅ Сохранено прямо в products.json!'))
+  .catch(() => {
+    // Если открыто без сервера — запасной вариант со скачиванием
+    const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'products.json';
+    a.click();
+    toast('Файл products.json скачан');
+  });
+};
+</script>
+<script>
+(function(){
+  const SB_U="https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
+  const SB_K="sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
+  const SB_H={"apikey":SB_K,"Authorization":"Bearer "+SB_K,"Content-Type":"application/json","Prefer":"return=representation"};
+
+  window.sbLoadProducts = async function(){
+    try {
+      const r = await fetch(SB_U + "?select=*&order=id.asc", {headers: SB_H});
+      if(!r.ok) return null;
+      const rows = await r.json();
+      if(!Array.isArray(rows)) return null;
+      return rows.map(x => ({
+        id: x.id,
+        name: x.name || "",
+        dept: x.dept || "fire",
+        price: Number(x.price) || 0,
+        oldPrice: x.old_price ?? "",
+        photo: x.photo || "",
+        status: x.status || "in",
+        shortDesc: x.short_desc || "",
+        hidden: Boolean(x.hidden)
+      }));
+    } catch(e){ console.warn(e); return null; }
+  };
+
+  window.sbSaveAll = async function(arr){
+    if(!Array.isArray(arr)) return;
+    const ex = await fetch(SB_U + "?select=id", {headers: SB_H});
+    if(ex.ok){
+      const oldRows = await ex.json();
+      for(const row of oldRows){
+        await fetch(SB_U + "?id=eq." + row.id, {method:"DELETE", headers: SB_H});
+      }
+    }
+    const payload = arr.map(p => ({
+      name: String(p.name || p.title || "Товар").trim(),
+      dept: String(p.dept || p.category || "fire").trim(),
+      price: Number(p.price) || 0,
+      old_price: (p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== "") ? Number(p.oldPrice) : null,
+      photo: String(p.photo || p.image || "").trim(),
+      status: String(p.status || "in").trim(),
+      short_desc: String(p.short_desc || p.shortDesc || p.desc || "").trim(),
+      hidden: Boolean(p.hidden)
+    }));
+    for(let i=0; i<payload.length; i+=50){
+      const chunk = payload.slice(i, i+50);
+      const ir = await fetch(SB_U, {method:"POST", headers:SB_H, body:JSON.stringify(chunk)});
+      if(!ir.ok) throw new Error(await ir.text());
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    const cloudItems = await window.sbLoadProducts();
+    if(cloudItems && cloudItems.length > 0 && typeof items !== "undefined"){
+      items.length = 0;
+      items.push(...cloudItems);
+      if(typeof renderAll === "function") renderAll();
+    }
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button, a");
+      if(!btn) return;
+      if(false){
+        try {
+          await window.sbSaveAll(items);
+          if(typeof toast === "function") toast("Сохранено в Supabase!");
+        } catch(err){
+          console.error(err);
+          alert("Ошибка Supabase: " + err.message);
+        }
+      }
+    }, true);
+  });
+})();
+</script>
+<script>
+(function(){
+  const U = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
+  const K = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
+  const H = { "apikey": K, "Authorization": "Bearer " + K, "Content-Type": "application/json", "Prefer": "return=representation" };
+
+  window.sbSaveAll = async function(arr){
+    if(!Array.isArray(arr)) return;
+    const ex = await fetch(U + "?select=id", { headers: H });
+    if(ex.ok){
+      const rows = await ex.json();
+      for(const r of rows){
+        await fetch(U + "?id=eq." + r.id, { method: "DELETE", headers: H });
+      }
+    }
+    const body = arr.map(p => ({
+      name: String(p.name || p.title || "Товар").trim(),
+      dept: String(p.dept || p.category || "fire").trim(),
+      price: Number(p.price) || 0,
+      old_price: (p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== "") ? Number(p.oldPrice) : null,
+      photo: String(p.photo || p.image || "").trim(),
+      status: String(p.status || "in").trim(),
+      short_desc: String(p.short_desc || p.shortDesc || p.desc || "").trim(),
+      hidden: Boolean(p.hidden)
+    }));
+    for(let i = 0; i < body.length; i += 50){
+      const chunk = body.slice(i, i + 50);
+      const res = await fetch(U, { method: "POST", headers: H, body: JSON.stringify(chunk) });
+      if(!res.ok) throw new Error(await res.text());
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button, a");
+      if(!btn) return;
+      if(false){
+        try {
+          await window.sbSaveAll(items);
+          alert("Сохранено в Supabase! Товаров: " + items.length);
+        } catch(err){
+          console.error(err);
+          alert("Ошибка Supabase: " + err.message);
+        }
+      }
+    }, true);
+  });
+})();
+</script>
+<script>
+(function(){
+  function attachFilePickers(){
+    const inputs = Array.from(document.querySelectorAll('input[type="text"], input[type="url"], input:not([type])'));
+    inputs.forEach((inp) => {
+      if (inp.dataset.pcPickerAttached) return;
+      const hintText = [
+        inp.name || "",
+        inp.id || "",
+        inp.placeholder || "",
+        (inp.closest("label, div, .field, .form-group")?.textContent || "").slice(0, 80)
+      ].join(" ").toLowerCase();
+
+      if (!/(фото|photo|img|image|картин|ссылк|url|link)/i.test(hintText)) return;
+      if (/поиск|search/i.test(hintText)) return;
+
+      inp.dataset.pcPickerAttached = "1";
+
+      const fileInp = document.createElement("input");
+      fileInp.type = "file";
+      fileInp.accept = "image/*";
+      fileInp.style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Выбрать с ПК";
+      btn.style.marginLeft = "6px";
+      btn.style.padding = "6px 10px";
+      btn.style.cursor = "pointer";
+
+      btn.addEventListener("click", () => fileInp.click());
+
+      fileInp.addEventListener("change", () => {
+        const file = fileInp.files && fileInp.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          inp.value = String(reader.result || "");
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        reader.readAsDataURL(file);
+        fileInp.value = "";
+      });
+
+      inp.insertAdjacentElement("afterend", btn);
+      btn.insertAdjacentElement("afterend", fileInp);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    attachFilePickers();
+    const obs = new MutationObserver(() => attachFilePickers());
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_STRICT_SYNC__) return;
+  window.__SB_STRICT_SYNC__ = true;
+
+  const SB_BASE = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
+  const SB_HDR = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  function getArrayRef(){
+    for (const k of ["items", "products", "catalogData", "adminItems", "stateProducts", "allProducts"]) {
+      if (Array.isArray(window[k])) return window[k];
+    }
+    return null;
+  }
+
+  function numId(v){
+    if (typeof v === "number" && Number.isInteger(v) && v > 0) return v;
+    const s = String(v ?? "").trim();
+    return /^\d+$/.test(s) ? Number(s) : null;
+  }
+
+  function cleanDescText(raw){
+    return String(raw || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function pullFromDb(){
+    try {
+      const r = await fetch(SB_BASE + "?select=*&order=id.asc", { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return;
+
+      const seenIds = new Set();
+      const seenSig = new Set();
+      const mapped = [];
+      for (const x of rows) {
+        const sid = String(x.id);
+        if (seenIds.has(sid)) continue;
+        seenIds.add(sid);
+        const name = String(x.name || x.title || "").trim();
+        const price = Number(x.price) || 0;
+        const status = String(x.status || "В наличии");
+        const sig = name.toLowerCase() + "|" + price + "|" + status;
+        if (seenSig.has(sig)) continue;
+        seenSig.add(sig);
+
+        const desc = cleanDescText(x.short_desc || x.desc || "");
+        mapped.push({
+          id: x.id,
+          name,
+          title: name,
+          dept: x.dept || "fire",
+          category: x.category || x.dept || "Огнетушители и пож. инвентарь",
+          price,
+          photo: x.photo || x.img || "",
+          img: x.photo || x.img || "",
+          status,
+          short_desc: desc,
+          shortDesc: desc,
+          hidden: Boolean(x.hidden)
+        });
+      }
+
+      const arr = getArrayRef();
+      if (arr) {
+        arr.length = 0;
+        arr.push(...mapped);
+      }
+      for (const fn of ["renderList", "renderProducts", "renderAdmin", "renderCatalog", "render"]) {
+        if (typeof window[fn] === "function") {
+          try { window[fn](); } catch (_) {}
+        }
+      }
+    } catch (e) {
+      console.warn("pullFromDb error:", e);
+    }
+  }
+
+  async function saveExactToDb(){
+    const rGet = await fetch(SB_BASE + "?select=*", { headers: SB_HDR, cache: "no-store" });
+    const existing = rGet.ok ? await rGet.json() : [];
+    const dbRows = Array.isArray(existing) ? existing : [];
+
+    const arr = getArrayRef();
+    let rawItems = [];
+    if (arr && arr.length > 0) {
+      rawItems = arr;
+    } else {
+      const cards = Array.from(document.querySelectorAll(".card, .product-card, .item-card, [data-id]"));
+      for (const el of cards) {
+        const lines = (el.innerText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length || /кабинет продавца|категории|поиск/i.test(lines[0])) continue;
+        const pm = (el.innerText || "").replace(/\s+/g, " ").match(/(\d[\d\s]*)\s*₽/);
+        const price = pm ? (parseInt(pm[1].replace(/\s+/g, ""), 10) || 0) : 0;
+        const img = el.querySelector("img");
+        rawItems.push({
+          id: el.getAttribute("data-id"),
+          name: lines[0],
+          dept: "fire",
+          price,
+          photo: img ? (img.getAttribute("src") || "") : "",
+          status: /под заказ/i.test(el.innerText || "") ? "Под заказ" : "В наличии",
+          short_desc: cleanDescText(lines.slice(1).join(" • ").slice(0, 200)),
+          hidden: false
+        });
+      }
+    }
+
+    // Убираем дубли в самом списке перед сохранением
+    const uniqueLocal = [];
+    const seenLocal = new Set();
+    for (const it of rawItems) {
+      if (!it) continue;
+      const name = String(it.name || it.title || "Без названия").trim();
+      const price = Number(it.price) || 0;
+      const status = String(it.status || "В наличии");
+      const sig = it.id ? ("id:" + it.id) : ("tmp:" + Math.random()); if (seenLocal.has(sig)) continue; seenLocal.add(sig);
+      uniqueLocal.push({
+        id: numId(it.id),
+        name,
+        dept: String(it.dept || it.category || "fire"),
+        price,
+        photo: String(it.photo || it.img || ""),
+        status,
+        short_desc: cleanDescText(it.short_desc || it.shortDesc || it.desc || ""),
+        hidden: Boolean(it.hidden)
+      });
+    }
+
+    const keptIds = new Set();
+
+    for (const item of uniqueLocal) {
+      const payload = {
+        name: item.name,
+        dept: item.dept,
+        price: item.price,
+        photo: item.photo,
+        status: item.status,
+        short_desc: item.short_desc,
+        hidden: item.hidden
+      };
+
+      let targetId = item.id;
+      if (targetId === null) {
+        const match = dbRows.find(r =>
+          String(r.name || "").trim().toLowerCase() === item.name.toLowerCase() &&
+          (Number(r.price) || 0) === item.price &&
+          String(r.status || "В наличии") === item.status
+        );
+        if (match) targetId = numId(match.id);
+      }
+
+      const existsInDb = targetId !== null && dbRows.some(r => numId(r.id) === targetId);
+      if (existsInDb) {
+        const res = await fetch(SB_BASE + "?id=eq." + targetId, {
+          method: "PATCH",
+          headers: SB_HDR,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("PATCH " + res.status + ": " + await res.text());
+        keptIds.add(targetId);
+      } else {
+        const res = await fetch(SB_BASE, {
+          method: "POST",
+          headers: SB_HDR,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("POST " + res.status + ": " + await res.text());
+        const created = await res.json();
+        if (Array.isArray(created) && created[0] && numId(created[0].id) !== null) {
+          keptIds.add(numId(created[0].id));
+        }
+      }
+    }
+
+    // Удаляем из Supabase строки, которых нет в актуальном списке
+    for (const r of dbRows) {
+      const rid = numId(r.id);
+      if (rid !== null && !keptIds.has(rid)) {
+        await fetch(SB_BASE + "?id=eq." + rid, { method: "DELETE", headers: SB_HDR });
+      }
+    }
+
+    await pullFromDb();
+    return uniqueLocal.length;
+  }
+
+  document.addEventListener("click", async function(e){
+    const btn = e.target.closest("button, a");
+    if (!btn) return;
+    if (!(btn.textContent || "").trim().toLowerCase().includes("сохранить на сайт")) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const oldTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Сохранение...";
+    try {
+      const n = await saveExactToDb();
+      alert("Синхронизировано без дублей (" + n + " шт.). Обнови основной сайт через Ctrl+F5.");
+    } catch (err) {
+      console.error(err);
+      alert("Ошибка сохранения: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldTxt;
+    }
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", () => setTimeout(pullFromDb, 100));
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_KEEP_ADM_DESC__) return;
+  window.__SB_KEEP_ADM_DESC__ = true;
+
+  const SB_BASE = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
+  const SB_HDR = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  function getList(){
+    for (const k of ["items", "products", "catalogData", "adminItems", "stateProducts", "allProducts"]) {
+      if (Array.isArray(window[k])) return window[k];
+    }
+    return null;
+  }
+
+  function normDesc(v){
+    return String(v ?? "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  // При вводе текста в "Краткое описание (для карточки)" сразу сохраняем в локальное хранилище по текущему товару
+  document.addEventListener("input", function(e){
+    const el = e.target;
+    if (!el || (el.id !== "fDesc" && !/описание/i.test(el.placeholder || ""))) return;
+    const titleInput = document.querySelector("#fTitle, #fName, input[name*='name' i], input[name*='title' i]");
+    const nameKey = titleInput ? titleInput.value.trim().toLowerCase() : "";
+    if (!nameKey) return;
+    try {
+      const map = JSON.parse(localStorage.getItem("__sb_desc_drafts__") || "{}");
+      map[nameKey] = normDesc(el.value);
+      localStorage.setItem("__sb_desc_drafts__", JSON.stringify(map));
+    } catch (_) {}
+  }, true);
+
+  // При клике "Применить" переносим текст из fDesc в активный элемент массива
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button");
+    if (!btn || !/применить/i.test(btn.textContent || "")) return;
+    const descField = document.getElementById("fDesc");
+    if (!descField) return;
+    const val = normDesc(descField.value);
+    const titleInput = document.querySelector("#fTitle, #fName, input[name*='name' i], input[name*='title' i]");
+    const nameKey = titleInput ? titleInput.value.trim().toLowerCase() : "";
+    const list = getList();
+    if (Array.isArray(list) && nameKey) {
+      for (const item of list) {
+        const t = String(item.name || item.title || "").trim().toLowerCase();
+        if (t === nameKey) {
+          item.short_desc = val;
+          item.shortDesc = val;
+          item.desc = val;
+        }
+      }
+    }
+    try {
+      const map = JSON.parse(localStorage.getItem("__sb_desc_drafts__") || "{}");
+      if (nameKey) {
+        map[nameKey] = val;
+        localStorage.setItem("__sb_desc_drafts__", JSON.stringify(map));
+      }
+    } catch (_) {}
+  }, true);
+
+  async function restoreDescriptions(){
+    try {
+      const r = await fetch(SB_BASE + "?select=*&order=id.asc", { headers: SB_HDR, cache: "no-store" });
+      const rows = r.ok ? await r.json() : [];
+      const list = getList();
+      let drafts = {};
+      try { drafts = JSON.parse(localStorage.getItem("__sb_desc_drafts__") || "{}"); } catch (_) {}
+
+      if (!Array.isArray(list)) return;
+      let changed = false;
+
+      for (const item of list) {
+        const key = String(item.name || item.title || "").trim().toLowerCase();
+        const dbRow = Array.isArray(rows)
+          ? rows.find(x => (item.id && String(x.id) === String(item.id)) || (key && String(x.name || x.title || "").trim().toLowerCase() === key))
+          : null;
+
+        const best = normDesc(
+          (dbRow && (dbRow.short_desc || dbRow.shortDesc || dbRow.desc)) ||
+          item.short_desc || item.shortDesc || item.desc ||
+          (key && drafts[key]) || ""
+        );
+
+        if (best && normDesc(item.short_desc) !== best) {
+          item.short_desc = best;
+          item.shortDesc = best;
+          item.desc = best;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        for (const fn of ["renderList", "renderProducts", "renderAdmin", "render"]) {
+          if (typeof window[fn] === "function") {
+            try { window[fn](); } catch (_) {}
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(restoreDescriptions, 150));
+  } else {
+    setTimeout(restoreDescriptions, 150);
+  }
+})();
+</script>
+<script>
+(function(){
+  const KEY = "__clean_short_desc_v1__";
+
+  function isAutoLine(v) {
+    const s = String(v || "").trim();
+    if (!s) return false;
+    return /^(В наличии|Под заказ)\s*[•·|]/i.test(s) || (/Цена по запросу/i.test(s) && s.includes("•"));
+  }
+
+  function cleanText(v) {
+    const s = String(v || "").trim();
+    if (!s || isAutoLine(s)) return "";
+    return s;
+  }
+
+  function readStore() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) { return {}; }
+  }
+
+  function writeStore(obj) {
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function syncItemsWithStore() {
+    if (!Array.isArray(window.items)) return;
+    const store = readStore();
+    let changed = false;
+
+    for (const it of window.items) {
+      const k = String(it.name || it.title || "").trim().toLowerCase();
+      const fromDb = cleanText(it.short_desc);
+      const fromItem = cleanText(it.shortDesc);
+      const fromStore = k ? cleanText(store[k]) : "";
+
+      const best = fromDb || fromItem || fromStore || "";
+      if (best) {
+        if (it.shortDesc !== best) { it.shortDesc = best; changed = true; }
+        if (it.short_desc !== best) { it.short_desc = best; changed = true; }
+        if (k && store[k] !== best) { store[k] = best; writeStore(store); }
+      } else {
+        if (isAutoLine(it.shortDesc)) { it.shortDesc = ""; changed = true; }
+        if (isAutoLine(it.short_desc)) { it.short_desc = ""; changed = true; }
+      }
+    }
+
+    if (changed && typeof window.renderAll === "function" && !window.__reRenderingShortDesc) {
+      window.__reRenderingShortDesc = true;
+      try { window.renderAll(); } finally { window.__reRenderingShortDesc = false; }
+    }
+  }
+
+  // 1. При клике "Применить" фиксируем текст из fShort
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("#saveItemBtn, button");
+    if (!btn) return;
+    const isApply = btn.id === "saveItemBtn" || /применить/i.test(btn.textContent || "");
+    if (!isApply) return;
+
+    const fShort = document.getElementById("fShort");
+    const fName = document.getElementById("fName");
+    if (!fShort) return;
+
+    const val = cleanText(fShort.value);
+    const k = fName ? String(fName.value || "").trim().toLowerCase() : "";
+    const store = readStore();
+    if (k) {
+      if (val) store[k] = val;
+      else delete store[k];
+      writeStore(store);
+    }
+
+    if (Array.isArray(window.items) && k) {
+        for (const it of window.items) {
+          if (String(it.name || it.title || "").trim().toLowerCase() === k) {
+            it.shortDesc = val;
+            it.short_desc = val;
+          }
+        }
+      }
+      syncItemsWithStore();
+  }, true);
+
+  // 2. При клике "Сохранить на сайт" отправляем актуальные items в Supabase
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("#exportBtn, button");
+    if (!btn) return;
+    const isSave = btn.id === "exportBtn" || /сохранить на сайт/i.test(btn.textContent || "");
+    if (!isSave) return;
+
+    syncItemsWithStore();
+    if (typeof window.sbSaveAll === "function" && Array.isArray(window.items)) {
+      setTimeout(() => {
+        try { window.sbSaveAll(window.items); } catch (_) {}
+      }, 60);
+    }
+  }, true);
+
+  // 3. При открытии карточки подставляем чистый shortDesc в fShort
+  document.addEventListener("click", function(e) {
+    const rowOrBtn = e.target.closest("button, [data-idx], .item-row, tr, .card");
+    if (!rowOrBtn) return;
+    setTimeout(() => {
+      const fShort = document.getElementById("fShort");
+      const fName = document.getElementById("fName");
+      if (!fShort || !fName) return;
+      const k = String(fName.value || "").trim().toLowerCase();
+      const store = readStore();
+      const item = Array.isArray(window.items)
+        ? window.items.find(x => String(x.name || x.title || "").trim().toLowerCase() === k)
+        : null;
+      const val = cleanText((item && (item.short_desc || item.shortDesc)) || (k && store[k]) || "");
+      if (document.activeElement !== fShort) {
+        fShort.value = val;
+      }
+    }, 70);
+  }, true);
+
+  setTimeout(syncItemsWithStore, 250);
+  setTimeout(syncItemsWithStore, 800);
+})();
+</script>
+
+
+<script>
+(function() {
+  const SB_URL = 'https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=id,name,short_desc';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk';
+
+  // 1. При сохранении (POST в Supabase) подставляем текст напрямую из #fShort
+  const _origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    try {
+      if (String(url).includes('supabase.co') && opts && opts.method === 'POST' && opts.body) {
+        const fShort = document.getElementById('fShort');
+        const val = fShort ? fShort.value.trim() : '';
+        const parsed = JSON.parse(opts.body);
+        const fixItem = (item) => {
+          if (item && typeof item === 'object' && 'short_desc' in item) {
+            if (val) item.short_desc = val;
+          }
+        };
+        if (Array.isArray(parsed)) parsed.forEach(fixItem);
+        else fixItem(parsed);
+        opts.body = JSON.stringify(parsed);
+        console.log('SYNC -> SUPABASE:', parsed);
+      }
+    } catch (e) {}
+    return _origFetch.apply(this, arguments);
+  };
+
+  // 2. При загрузке ждём, пока появятся товары, и подтягиваем свежие short_desc из Supabase
+  async function syncFromDb() {
+    try {
+      const res = await _origFetch(SB_URL, { headers: { apikey: SB_KEY } });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !Array.isArray(window.items) || window.items.length === 0) return;
+
+      const byName = new Map();
+      rows.forEach(r => {
+        if (r.name) byName.set(String(r.name).trim().toLowerCase(), r.short_desc || '');
+      });
+
+      let changed = false;
+      window.items.forEach(it => {
+        const k = String(it.name || it.title || '').trim().toLowerCase();
+        if (byName.has(k)) {
+          const fresh = byName.get(k);
+          if (it.short_desc !== fresh || it.shortDesc !== fresh) {
+            it.short_desc = fresh;
+            it.shortDesc = fresh;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed && typeof window.renderAll === 'function') {
+        window.renderAll();
+      }
+      console.log('SYNC <- SUPABASE OK, updated:', changed);
+    } catch (e) {}
+  }
+
+  let attempts = 0;
+  const timer = setInterval(() => {
+    attempts++;
+    if ((Array.isArray(window.items) && window.items.length > 0) || attempts > 20) {
+      clearInterval(timer);
+      syncFromDb();
+    }
+  }, 300);
+})();
+</script>
+</body>
+</html>
