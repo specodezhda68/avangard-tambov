@@ -1,0 +1,2833 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Спецодежда и огнетушители — г. Тамбов</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* Шапка 1-в-1 */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff;
+      font-weight: 900; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 900; color: var(--primary); line-height: 1.1; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .search-box {
+      flex: 1; min-width: 240px; max-width: 480px;
+      display: flex;
+    }
+    .search-box input {
+      flex: 1; padding: 10px 14px;
+      border: 2px solid var(--primary); border-right: none;
+      border-radius: 10px 0 0 10px; font-size: 14px; outline: none;
+    }
+    .search-box button {
+      background: var(--primary); color: #fff; border: none;
+      padding: 0 18px; border-radius: 0 10px 10px 0;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .search-box button:hover { background: var(--primary-hover); }
+
+    .contacts { text-align: right; font-size: 12px; line-height: 1.35; }
+    .contacts a { font-size: 16px; font-weight: 800; color: var(--text); text-decoration: none; }
+    .contacts .addr { color: #16a34a; font-weight: 700; }
+
+    .cart-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px;
+      box-shadow: 0 4px 12px rgba(220,38,38,0.22);
+    }
+    .cart-btn:hover { background: #b91c1c; }
+    .cart-count {
+      background: #fff; color: var(--accent);
+      padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+
+    /* Баннер */
+    .hero { max-width: 1280px; margin: 16px auto 0; padding: 0 16px; }
+    .hero-inner {
+      background: linear-gradient(115deg, #0f172a 0%, #1e3a8a 58%, #7f1d1d 100%);
+      color: #fff; border-radius: 20px; padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.12);
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; max-width: 720px; }
+    .hero p { margin: 0 0 20px; font-size: 14.5px; opacity: 0.92; max-width: 680px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-btn-white {
+      background: #fff; color: var(--primary); border: none;
+      padding: 11px 20px; border-radius: 10px; font-weight: 800; font-size: 14px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .hero-btn-outline {
+      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.45);
+      padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+
+    /* Плитки категорий */
+    .cats {
+      max-width: 1280px; margin: 18px auto 14px; padding: 0 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px;
+    }
+    .cat-tile {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px;
+      transition: all .15s ease;
+    }
+    .cat-tile:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .cat-tile.active {
+      border-color: var(--primary);
+      background: #f8fbff;
+      box-shadow: 0 0 0 2px rgba(30,58,138,0.12);
+    }
+    .cat-ico { font-size: 22px; flex-shrink: 0; }
+    .cat-text { flex: 1; min-width: 0; }
+    .cat-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .cat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .cat-cnt {
+      background: #eff6ff; color: var(--primary);
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Основной контейнер */
+    .main { max-width: 1280px; margin: 0 auto 32px; padding: 0 16px; }
+    .catalog-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .catalog-head h2 { margin: 0; font-size: 21px; font-weight: 900; }
+    .catalog-count { font-size: 13.5px; font-weight: 700; color: var(--primary-hover); }
+
+    /* Полоса доверия */
+    .trust-bar {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; font-size: 13px;
+    }
+    .promo-pill {
+      background: var(--accent); color: #fff; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 800; margin-right: 4px;
+    }
+
+    /* Панель фильтров */
+    .filter-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sort-select {
+      padding: 7px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 13px; font-weight: 600; color: var(--text); background: #fff;
+    }
+
+    /* Сетка карточек 1-в-1 как огнетушитель */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.08); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .b-in { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
+    .b-ord { background: #fef9c3; border: 1px solid #fde047; color: #854d0e; }
+    .b-cat { background: #eff6ff; color: #1d4ed8; }
+
+    .card-img {
+      position: relative; height: 210px; background: #fff;
+      border: 1px solid var(--border); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: #94a3b8; font-size: 13px; overflow: hidden; cursor: pointer;
+    }
+    .card-img img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 10px; }
+    .img-pill {
+      position: absolute; left: 10px; bottom: 10px;
+      background: rgba(51,65,85,0.88); color: #fff;
+      font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+    }
+
+    .card-title { font-size: 17.5px; font-weight: 800; color: var(--text); line-height: 1.25; cursor: pointer; margin-bottom: 4px; }
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .card-specs {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; font-size: 12.5px; color: #334155; line-height: 1.55;
+    }
+    .card-specs span.dot { color: #2563eb; font-weight: 700; margin-right: 4px; }
+
+    .card-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .price { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .price-ask { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .btns { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      padding: 9px 13px; border-radius: 10px; border: none;
+      font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1.15;
+    }
+    .btn-light { background: #f8fafc; border: 1px solid var(--border); color: #1e293b; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-warn { background: #eab308; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+
+    .admin-card-actions {
+      display: flex; gap: 6px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+    }
+
+    /* Блок «О магазине / Карта» и FAQ */
+    .info-section {
+      max-width: 1280px; margin: 28px auto; padding: 0 16px;
+    }
+    .store-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;
+    }
+    @media (max-width: 820px) { .store-card { grid-template-columns: 1fr; } }
+    .store-card h2 { margin: 0 0 10px; font-size: 21px; }
+    .store-card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .map-frame {
+      width: 100%; height: 260px; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; background: #e2e8f0;
+    }
+    .faq-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 24px; margin-top: 20px;
+    }
+    .faq-card h2 { margin: 0 0 14px; font-size: 20px; }
+    .faq-item { border-top: 1px solid var(--border); padding: 12px 0; }
+    .faq-item:first-of-type { border-top: none; }
+    .faq-item summary { font-weight: 700; font-size: 14.5px; cursor: pointer; }
+    .faq-item p { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    footer {
+      text-align: center; padding: 20px 16px 40px; font-size: 12.5px; color: var(--muted);
+    }
+
+    /* Плавающая кнопка админки */
+    #adminFab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      background: #0f172a; color: #fff; border: none;
+      padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    }
+    #adminPanel {
+      display: none; max-width: 1280px; margin: 16px auto 0; padding: 0 16px;
+    }
+    #adminPanel.open { display: block; }
+    .admin-inner {
+      background: #fff; border: 2px solid var(--primary); border-radius: 16px;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    /* Модалки */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 520px; width: 100%;
+      padding: 22px; max-height: 90vh; overflow-y: auto; position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+      border-radius: 50%; border: 1px solid var(--border); background: #f8fafc;
+      cursor: pointer; font-weight: 700; font-size: 16px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit;
+    }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px;
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; z-index: 200; display: none;
+    }
+  </style>
+<style>#adminFab,#adminPanel{display:none!important;}</style>
+<style>
+  article h2, article h3, article h4, article .title, article .name,
+  .card h2, .card h3, .card h4, .card .title, .card .name,
+  .product-card h2, .product-card h3, .product-card h4, .product-card .title, .product-card .name {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+</style>
+<style id="fix-card-overflow">
+  article, .card, .product-card, [class*="product"] {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  article h1, article h2, article h3, article h4, article .title, article .name, article [class*="title"], article [class*="name"],
+  .card h1, .card h2, .card h3, .card h4, .card .title, .card .name, .card [class*="title"], .card [class*="name"],
+  .product-card h1, .product-card h2, .product-card h3, .product-card h4, .product-card .title, .product-card .name, .product-card [class*="title"], .product-card [class*="name"] {
+    display: block !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<style id="modern-cards-style">
+  .grid, .products-grid, .catalog-grid, [class*="grid"] {
+    gap: 20px !important;
+  }
+
+  article, .card, .product-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ebf2 !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.25s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  article:hover, .card:hover, .product-card:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.10), 0 4px 10px rgba(15, 23, 42, 0.05) !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  article img, .card img, .product-card img {
+    background: #f8fafc !important;
+    border-radius: 12px !important;
+    object-fit: contain !important;
+    padding: 8px !important;
+    transition: transform 0.3s ease !important;
+    box-sizing: border-box !important;
+  }
+
+  article:hover img, .card:hover img, .product-card:hover img {
+    transform: scale(1.03) !important;
+  }
+
+  article .badge, article .status, article [class*="badge"], article [class*="status"],
+  .card .badge, .card .status, .card [class*="badge"], .card [class*="status"],
+  .product-card .badge, .product-card .status, .product-card [class*="badge"], .product-card [class*="status"] {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  article h2, article h3, article h4, article .title, article .name,
+  .card h2, .card h3, .card h4, .card .title, .card .name,
+  .product-card h2, .product-card h3, .product-card h4, .product-card .title, .product-card .name {
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.01em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  article button, article a.btn,
+  .card button, .card a.btn,
+  .product-card button, .product-card a.btn {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  article button:hover, article a.btn:hover,
+  .card button:hover, .card a.btn:hover,
+  .product-card button:hover, .product-card a.btn:hover {
+    filter: brightness(0.97) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  article button:active, article a.btn:active,
+  .card button:active, .card a.btn:active,
+  .product-card button:active, .product-card a.btn:active {
+    transform: translateY(0) scale(0.98) !important;
+  }
+</style>
+<style id="contacts-full-style">
+  .phones-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+  .phone-pill {
+    background: #f1f5f9 !important;
+    border: 1px solid #dce2ea !important;
+    padding: 4px 10px !important;
+    border-radius: 5px !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    color: #003366 !important;
+    text-decoration: none !important;
+    transition: 0.15s !important;
+  }
+  .phone-pill:hover {
+    border-color: #004b8d !important;
+    background: #e8f1fa !important;
+  }
+  .vk-link-inline {
+    color: #0077ff !important;
+    font-weight: 700 !important;
+    text-decoration: underline !important;
+  }
+  .map-links-bar {
+    background: #f8fafc !important;
+    border-top: 1px solid #dce2ea !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  .map-route-btn {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: #004b8d !important;
+    background: #fff !important;
+    border: 1px solid #dce2ea !important;
+    padding: 6px 12px !important;
+    border-radius: 5px !important;
+    text-decoration: none !important;
+    transition: 0.15s !important;
+  }
+  .map-route-btn:hover {
+    border-color: #004b8d !important;
+    background: #e8f1fa !important;
+  }
+  footer {
+    background: #1a222c !important;
+    color: #94a3b8 !important;
+    text-align: center !important;
+    padding: 26px 16px !important;
+    margin-top: 42px !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+  }
+  footer a {
+    color: #e2e8f0 !important;
+    text-decoration: underline !important;
+  }
+</style>
+<style id="faq-exact-style">
+  .faq-section, section.faq, #faq {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 26px 28px !important;
+    margin-top: 28px !important;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03) !important;
+  }
+  .faq-section h2, section.faq h2, #faq h2 {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin: 0 0 14px 0 !important;
+  }
+  .faq-item {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 0 !important;
+  }
+  .faq-item:last-child {
+    border-bottom: none !important;
+  }
+  .faq-item summary {
+    list-style: none !important;
+    cursor: pointer !important;
+    padding: 16px 32px 16px 0 !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    position: relative !important;
+    user-select: none !important;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none !important;
+  }
+  .faq-item summary::marker {
+    display: none !important;
+    content: "" !important;
+  }
+  .faq-item summary::after {
+    content: "+" !important;
+    position: absolute !important;
+    right: 4px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    font-size: 20px !important;
+    font-weight: 500 !important;
+    color: #004b8d !important;
+    line-height: 1 !important;
+  }
+  .faq-item[open] summary::after {
+    content: "−" !important;
+  }
+  .faq-item p {
+    margin: 0 0 16px 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    color: #475569 !important;
+  }
+</style>
+<style id="contacts-exact-style">
+  .store-info-box {
+    margin-top: 36px !important;
+    background: #ffffff !important;
+    border: 1px solid #dce2ea !important;
+    border-radius: 10px !important;
+    padding: 24px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1.2fr !important;
+    gap: 24px !important;
+  }
+  @media (max-width: 800px) {
+    .store-info-box { grid-template-columns: 1fr !important; }
+  }
+  .info-list {
+    list-style: none !important;
+    margin-top: 14px !important;
+    padding: 0 !important;
+  }
+  .info-list li {
+    margin-bottom: 10px !important;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+  .phones-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+  .phone-pill {
+    background: #f1f5f9 !important;
+    border: 1px solid #dce2ea !important;
+    padding: 4px 10px !important;
+    border-radius: 5px !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    color: #003366 !important;
+    text-decoration: none !important;
+    transition: 0.15s !important;
+  }
+  .phone-pill:hover {
+    border-color: #004b8d !important;
+    background: #e8f1fa !important;
+  }
+  .vk-link-inline {
+    color: #0077ff !important;
+    font-weight: 700 !important;
+    text-decoration: underline !important;
+  }
+  .map-widget-box {
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    border: 1px solid #dce2ea !important;
+    min-height: 320px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .map-widget-box iframe {
+    flex: 1 !important;
+    min-height: 280px !important;
+    border: 0 !important;
+    display: block !important;
+  }
+  .map-links-bar {
+    background: #f8fafc !important;
+    border-top: 1px solid #dce2ea !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  .map-route-btn {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: #004b8d !important;
+    background: #fff !important;
+    border: 1px solid #dce2ea !important;
+    padding: 6px 12px !important;
+    border-radius: 5px !important;
+    text-decoration: none !important;
+    transition: 0.15s !important;
+  }
+  .map-route-btn:hover {
+    border-color: #004b8d !important;
+    background: #e8f1fa !important;
+  }
+</style>
+<style id="contacts-width-fix">
+  .store-info-box {
+    max-width: 1288px !important;
+    margin: 36px auto 0 auto !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
+<style id="img-zoom-style">
+  .prod-zoom-box {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    margin: 12px 0 14px 0;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    cursor: zoom-in;
+  }
+  .prod-zoom-box.is-zoomed {
+    cursor: grab;
+  }
+  .prod-zoom-box.is-dragging {
+    cursor: grabbing;
+  }
+  .prod-zoom-box img {
+    max-width: 88%;
+    max-height: 88%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+    transform-origin: center center;
+    transition: transform 0.16s ease-out;
+    will-change: transform;
+  }
+  .prod-zoom-box.is-dragging img {
+    transition: none;
+  }
+  .prod-zoom-controls {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 6px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    z-index: 5;
+  }
+  .prod-zoom-btn {
+    width: 26px;
+    height: 26px;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .prod-zoom-btn:hover {
+    background: #e2e8f0;
+    color: #004b8d;
+  }
+  .prod-zoom-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    padding: 0 4px;
+    min-width: 34px;
+    text-align: center;
+  }
+</style>
+<style id="qty-modal-style">
+  .modal-cart-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 12px;
+    width: 100%;
+  }
+  .modal-qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .modal-qty-btn {
+    width: 36px;
+    height: 100%;
+    min-height: 42px;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .modal-qty-btn:hover {
+    background: #e2e8f0;
+    color: #004b8d;
+  }
+  .modal-qty-input {
+    width: 46px;
+    border: none;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .modal-qty-input::-webkit-outer-spin-button,
+  .modal-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .modal-cart-row > button {
+    flex: 1;
+    margin-top: 0 !important;
+  }
+</style>
+
+<style id="header-hero-cat-style">
+  .cat-card, .category-card, [class*="cat-item"], [class*="category-item"] {
+    border-radius: 12px !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+  }
+  .cat-card:hover, .category-card:hover, [class*="cat-item"]:hover, [class*="category-item"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  }
+</style>
+
+
+<style id="cart-modal-style">
+  .cart-clean-modal {
+    border-radius: 16px !important;
+    padding: 22px 24px !important;
+    max-width: 480px !important;
+    width: 92% !important;
+    background: #ffffff !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24) !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  .cart-clean-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-bottom: 14px !important;
+    margin-bottom: 14px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .cart-clean-title {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+  }
+  .cart-clean-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    max-height: 280px !important;
+    overflow-y: auto !important;
+  }
+  .cart-clean-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 10px 12px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+  }
+  .cart-clean-name {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.25 !important;
+  }
+  .cart-clean-calc {
+    font-size: 12.5px !important;
+    color: #64748b !important;
+    margin-top: 2px !important;
+  }
+  .cart-clean-del {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 7px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    transition: all 0.14s ease !important;
+  }
+  .cart-clean-del:hover {
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+  }
+  .cart-clean-footer {
+    margin-top: 14px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid #e2e8f0 !important;
+  }
+  .cart-clean-total {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    margin-bottom: 10px !important;
+  }
+  .cart-clean-total strong,
+  .cart-clean-total span:last-child {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #003366 !important;
+  }
+  .cart-clean-box {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    color: #475569 !important;
+  }
+  .cart-clean-box a {
+    color: #004b8d !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+  }
+  .cart-clean-box a:hover {
+    text-decoration: underline !important;
+  }
+</style>
+<link id="site-custom-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b2545%27/%3E%3Ctext x=%2732%27 y=%2741%27 text-anchor=%27middle%27 fill=%27%23ffffff%27 font-family=%27Arial,sans-serif%27 font-size=%2726%27 font-weight=%27bold%27%3E%D0%A1%D0%9E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="brand">
+      <div class="logo">СО</div>
+      <div>
+        <div class="brand-title">СПЕЦОДЕЖДА И ОГНЕТУШИТЕЛИ</div>
+        <div class="brand-sub">Профессиональная экипировка • Спецобувь • СИЗ (г. Тамбов)</div>
+      </div>
+    </a>
+    <form class="search-box" onsubmit="event.preventDefault();">
+      <input type="text" id="searchInput" placeholder="Найти костюм, сапоги, медформу или огнетушитель...">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="contacts">
+      <a href="tel:+74752539614">+7 (4752) 53-96-14</a>
+      <div class="addr">• г. Тамбов, К. Маркса, 246</div>
+      <div style="color:#64748b;">Пн–Пт 09–17 • Сб 09–13 • Вс вых.</div>
+    </div>
+    <button class="cart-btn" id="openCartBtn">Корзина <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Спецодежда, спецобувь и огнетушители в г. Тамбов</h1>
+    <p>Доставки по России нет — приезжайте в магазин, чтобы примерить нужный размер, проверить качество материалов и забрать товар сразу в день обращения.</p>
+    <div class="hero-btns">
+      <a href="#catalog" class="hero-btn-white">Смотреть каталог</a>
+      <a href="#map-section" class="hero-btn-outline">Адрес и карта проезда</a>
+    </div>
+  </div>
+</section>
+
+<!-- Встроенная админ-панель -->
+
+<div class="cats" id="catsBar"></div>
+
+<main class="main" id="catalog">
+  <div class="catalog-head">
+    <h2 id="sectionTitle">Каталог товаров в наличии (г. Тамбов)</h2>
+    <div class="catalog-count" id="shownCount"></div>
+  </div>
+
+  <div class="trust-bar">
+    <div>📄 Работаем с <strong>юрлицами и ИП</strong> (счёт, УПД, паспорта и сертификаты МЧС)</div>
+    <div><span class="promo-pill">АКЦИЯ</span> Скидка <strong>−15% по субботам</strong> на весь ассортимент</div>
+    <div>📍 Самовывоз и примерка: <strong>г. Тамбов, ул. Карла Маркса, 246</strong></div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-chips">
+      <button class="chip active" data-st="all" onclick="setStatusFilter('all', this)">Все позиции</button>
+      <button class="chip" data-st="В наличии" onclick="setStatusFilter('В наличии', this)">✓ В наличии</button>
+      <button class="chip" data-st="Под заказ" onclick="setStatusFilter('Под заказ', this)">🕒 Под заказ</button>
+    </div>
+    <select class="sort-select" id="sortSelect" onchange="renderGrid()">
+      <option value="default">Сортировка: По умолчанию</option>
+      <option value="price-asc">Сначала дешевле</option>
+      <option value="price-desc">Сначала дороже</option>
+    </select>
+  </div>
+
+  <div class="grid" id="productsGrid"></div>
+</main>
+
+                <section class="faq-section" id="faq" style="max-width: 1288px; margin: 28px auto 0 auto;">
+            <h2>Частые вопросы покупателей</h2>
+            <details class="faq-item">
+                <summary>Можно ли примерить спецодежду и обувь перед покупкой?</summary>
+                <p>Да! Розничный торговый зал находится по адресу: г. Тамбов, ул. Карла Маркса, 246, офис 2 (1 этаж). Можно подобрать размер, проверить качество тканей и забрать товар сразу.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Выдаёте ли паспорта и сертификаты на огнетушители для проверок МЧС?</summary>
+                <p>Да, все огнетушители и пожарный инвентарь сертифицированы, укомплектованы заводскими паспортами, пломбами и актуальной датой зарядки.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Как работает скидка −15% по субботам?</summary>
+                <p>При покупке в магазине в субботу с 09:00 до 13:00 действует скидка −15%. Подробности по позициям под заказ можно уточнить по телефону +7 (4752) 53-96-14.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Работаете ли с юрлицами и ИП по безналичному расчёту?</summary>
+                <p>Да, выставляем счёт на оплату и предоставляем полный пакет закрывающих документов (УПД / накладная).</p>
+            </details>
+            <details class="faq-item">
+                <summary>Как быстро привозят товары со статусом «Под заказ»?</summary>
+                <p>Точный срок поставки и цену на день обращения подскажем по телефону +7 (4752) 53-96-14 или в группе ВКонтакте.</p>
+            </details>
+        </section>
+
+<section class="store-info-box" id="store-contacts">
+            <div>
+                <h2 style="font-size: 22px; margin-bottom: 10px;">Магазин «Спецодежда и огнетушители» в г. Тамбов</h2>
+                <p style="color: #5a6775;">Доставки по России нет — приезжайте в наш магазин в Октябрьском округе г. Тамбов, чтобы примерить нужный размер, проверить качество тканей и забрать товар сразу в день обращения.</p>
+                <ul class="info-list">
+                    <li><strong>📍 Адрес магазина:</strong> г. Тамбов, Октябрьский округ, ул. Карла Маркса, 246, офис 2 (1 этаж)</li>
+                    <li>
+                        <strong>🕒 Режим работы:</strong><br>
+                        Пн — Пт: <strong>09:00–17:00</strong> | Суббота: <strong>09:00–13:00</strong> | Воскресенье: <strong>Выходной</strong>
+                    </li>
+                    <li>
+                        <strong>📞 Телефоны магазина:</strong>
+                        <div class="phones-grid">
+                            <a class="phone-pill" href="tel:+74752539614">+7 (4752) 53-96-14</a>
+                            <a class="phone-pill" href="tel:+74752534089">+7 (4752) 53-40-89</a>
+                            <a class="phone-pill" href="tel:+74752533047">+7 (4752) 53-30-47</a>
+                            <a class="phone-pill" href="tel:+79092321756">+7 (909) 232-17-56</a>
+                        </div>
+                    </li>
+                    <li><strong>💬 Группа ВКонтакте:</strong> <a class="vk-link-inline" href="https://vk.ru/specodezhdatambov" target="_blank" rel="noopener">vk.ru/specodezhdatambov</a></li>
+                    <li><strong>🏷️ Акция:</strong> По субботам скидка -15%</li>
+                    <li><strong>💳 Оплата:</strong> Наличные, банковская карта, перевод или безналичный расчет для юрлиц</li>
+                </ul>
+            </div>
+            <div class="map-widget-box">
+                <iframe
+                    src="https://yandex.ru/map-widget/v1/?pt=41.443466,52.742871,pm2rdm&z=17&l=map"
+                    width="100%"
+                    height="280"
+                    title="Карта проезда к магазину «Спецодежда и огнетушители» в Тамбове"
+                    loading="lazy"
+                    allowfullscreen="true"
+                    style="display: block;">
+                </iframe>
+                <div class="map-links-bar">
+                    <a class="map-route-btn" href="https://2gis.ru/tambov/firm/11400264837760162?m=41.443466%2C52.742871%2F18.95" target="_blank" rel="noopener">
+                        🗺️ Открыть в 2ГИС
+                    </a>
+                    <a class="map-route-btn" href="https://yandex.ru/maps/?pt=41.443466,52.742871&z=17&l=map" target="_blank" rel="noopener">
+                        🧭 Маршрут в Яндекс.Картах
+                    </a>
+                    <a class="map-route-btn" href="https://vk.ru/specodezhdatambov" target="_blank" rel="noopener">
+                        🔵 Написать ВКонтакте
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    <footer>
+        © 2026 «Спецодежда и огнетушители» • г. Тамбов, Октябрьский округ, ул. Карла Маркса, 246, офис 2 (1 этаж)<br>
+        Пн–Пт: 09:00–17:00, Сб: 09:00–13:00 • Тел.: +7 (4752) 53-96-14, +7 (909) 232-17-56 • <a href="mailto:avangardtmb@yandex.ru">avangardtmb@yandex.ru</a> • <a href="https://vk.ru/specodezhdatambov" target="_blank" rel="noopener">ВКонтакте</a>
+    </footer>
+<div class="toast" id="toast"></div>
+
+<!-- Модалка «Подробнее» -->
+<div class="modal-bg" id="detailsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('detailsModal')">×</button>
+    <div id="detailsBody"></div>
+  </div>
+</div>
+
+<!-- Модалка «Корзина» -->
+<div class="modal-bg" id="cartModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cartModal')">×</button>
+    <h3 style="margin-top:0;">Корзина</h3>
+    <div id="cartBody"></div>
+  </div>
+</div>
+
+<!-- Модалка добавления / редактирования -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('editModal')">×</button>
+    <h3 id="editTitle" style="margin-top:0;">Добавить товар</h3>
+    <form id="editForm">
+      <input type="hidden" id="fId">
+      <div class="field"><label>Название товара</label><input type="text" id="fTitle" required></div>
+      <div class="field">
+        <label>Категория</label>
+        <select id="fCat">
+          <option>Спецобувь</option>
+          <option>Огнетушители и пож. инвентарь</option>
+          <option>Зима и демисезон</option>
+          <option>Рабочая форма (Лето)</option>
+          <option>Одежда сварщика</option>
+          <option>Сигнальная и влагостойкая</option>
+          <option>СИЗ и перчатки</option>
+          <option>Медицина и HoReCa</option>
+        </select>
+      </div>
+      <div class="field"><label>Цена (₽) — оставьте 0, если «Уточнить в магазине»</label><input type="number" id="fPrice" value="0" min="0"></div>
+      <div class="field">
+        <label>Статус</label>
+        <select id="fStatus">
+          <option>В наличии</option>
+          <option>Под заказ</option>
+        </select>
+      </div>
+      <div class="field"><label>Описание</label><textarea id="fDesc" rows="3"></textarea></div>
+      <div class="field">
+        <label>Фото (путь или ссылка, например товар/обувь/sh1.jpg)</label>
+        <input type="text" id="fImg" placeholder="товар/обувь/sh1.jpg">
+        <input type="file" id="fImgFile" accept="image/*" style="margin-top:6px;">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Сохранить товар</button>
+    </form>
+  </div>
+</div>
+
+<!-- ДАННЫЕ КАТАЛОГА -->
+<script id="CATALOG_DATA">
+window.INITIAL_PRODUCTS = [];
+</script>
+
+<script>
+const ADMIN_PASS = "1234";
+const CATEGORIES = [
+  { id: "Все товары", name: "Все товары", sub: "Полная витрина", ico: "📦" },
+  { id: "Спецобувь", name: "Спецобувь", sub: "Сапоги, ботинки, берцы", ico: "🥾" },
+  { id: "Зима и демисезон", name: "Зима и демисезон", sub: "Куртки, костюмы, бушлаты", ico: "❄️" },
+  { id: "Рабочая форма (Лето)", name: "Рабочая форма (Лето)", sub: "Костюмы, жилеты, брюки", ico: "🦺" },
+  { id: "Огнетушители и пож. инвентарь", name: "Огнетушители и пож. инвентарь", sub: "ОП, ОУ, шкафы, рукава", ico: "🧯" },
+  { id: "Одежда сварщика", name: "Одежда сварщика", sub: "Костюмы, краги, маски", ico: "🔥" },
+  { id: "Сигнальная и влагостойкая", name: "Сигнальная и влагостойкая", sub: "Плащи, жилеты, СОП", ico: "🚧" },
+  { id: "СИЗ и перчатки", name: "СИЗ и перчатки", sub: "Очки, каски, перчатки", ico: "🥽" },
+  { id: "Медицина и HoReCa", name: "Медицина и HoReCa", sub: "Медкостюмы, халаты", ico: "🩺" }
+];
+
+let products = [...window.INITIAL_PRODUCTS];
+let activeCat = "Все товары";
+let statusFilter = "all";
+let searchQuery = "";
+let isAdmin = false;
+let cart = [];
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.style.display = "none", 2200);
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function formatPrice(p) { return p > 0 ? p.toLocaleString("ru-RU") + " ₽" : "Уточнить в магазине"; }
+
+function renderCats() {
+  const bar = document.getElementById("catsBar");
+  bar.innerHTML = CATEGORIES.map(cat => {
+    const cnt = cat.id === "Все товары" ? products.length : products.filter(p => p.category === cat.id).length;
+    return `<button class="cat-tile ${activeCat === cat.id ? 'active' : ''}" onclick="setCat('${cat.id}')">
+      <div class="cat-ico">${cat.ico}</div>
+      <div class="cat-text">
+        <div class="cat-title">${cat.name}</div>
+        <div class="cat-sub">${cat.sub}</div>
+      </div>
+      <span class="cat-cnt">${cnt}</span>
+    </button>`;
+  }).join("");
+}
+
+function setCat(cat) {
+  activeCat = cat;
+  document.getElementById("sectionTitle").textContent = cat === "Все товары" ? "Каталог товаров в наличии (г. Тамбов)" : cat;
+  renderCats();
+  renderGrid();
+}
+
+function setStatusFilter(st, btn) {
+  statusFilter = st;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = document.getElementById("productsGrid");
+  const q = searchQuery.toLowerCase().trim();
+  const sort = document.getElementById("sortSelect").value;
+
+  let list = products.filter(p => {
+    const matchCat = activeCat === "Все товары" || p.category === activeCat;
+    const matchSt = statusFilter === "all" || p.status === statusFilter;
+    const matchQ = !q || p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
+    return matchCat && matchSt && matchQ;
+  });
+
+  if (sort === "price-asc") list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+  if (sort === "price-desc") list.sort((a, b) => (b.price || 0) - (a.price || 0));
+
+  document.getElementById("shownCount").textContent = `Показано ${list.length} из ${products.length} товаров`;
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;text-align:center;color:#64748b;">
+      В этой категории пока нет товаров.${isAdmin ? ' Нажмите «+ Добавить товар» в админ-панели.' : ''}
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const inStock = p.status === "В наличии";
+    const imgHtml = p.img
+      ? `<img src="${p.img}" alt="${p.title}" onerror="this.outerHTML='<span>Без фото</span>'">`
+      : `<span>Без фото</span>`;
+    return `
+      <div class="card">
+        <div class="card-top">
+          <span class="badge ${inStock ? 'b-in' : 'b-ord'}">${inStock ? '✓ В наличии (г. Тамбов)' : '🕒 Под заказ (г. Тамбов)'}</span>
+          <span class="badge b-cat">${p.category}</span>
+        </div>
+        <div class="card-img" onclick="showDetails('${p.id}')">
+          ${imgHtml}
+          <div class="img-pill">📷 Фото и описание</div>
+        </div>
+        <div>
+          <div class="card-title" onclick="showDetails('${p.id}')">${p.title}</div>
+          <div class="card-desc">${p.desc || ""}</div>
+        </div>
+        <div class="card-specs">
+          <div><span class="dot">•</span>Группа: ${p.category}</div>
+          <div><span class="dot">•</span>Статус: ${p.status}</div>
+          <div><span class="dot">•</span>Самовывоз: г. Тамбов, ул. К. Маркса, 246</div>
+        </div>
+        <div class="card-foot">
+          <div class="${p.price > 0 ? 'price' : 'price-ask'}">${formatPrice(p.price)}</div>
+          <div class="btns">
+            <button class="btn btn-light" onclick="showDetails('${p.id}')">Подробнее</button>
+            ${inStock && p.price > 0
+              ? `<button class="btn btn-primary" onclick="addToCart('${p.id}')">В корзину</button>`
+              : `<button class="btn btn-warn" onclick="showDetails('${p.id}')">Узнать<br>цену</button>`}
+          </div>
+        </div>
+        ${isAdmin ? `
+        <div class="admin-card-actions">
+          <button class="btn btn-light" style="flex:1;" onclick="openEdit('${p.id}')">✏️ Изменить</button>
+          <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">🗑</button>
+        </div>` : ''}
+      </div>
+    `;
+  }).join("");
+}
+
+function showDetails(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("detailsBody").innerHTML = `
+    <div style="margin-bottom:8px;">
+      <span class="badge ${p.status === 'В наличии' ? 'b-in' : 'b-ord'}">${p.status}</span>
+      <span class="badge b-cat">${p.category}</span>
+    </div>
+    <h3 style="margin:6px 0 10px;">${p.title}</h3>
+    ${p.img ? `<div style="text-align:center;margin-bottom:12px;"><img src="${p.img}" style="max-height:220px;max-width:100%;object-fit:contain;" onerror="this.remove()"></div>` : ''}
+      <p id="sb-modal-desc" style="color:#475569;font-size:14px;white-space:pre-line;">${(p.short_desc || p.shortDesc || p.desc || p.description || "").toString().trim() || "Описание уточняйте в магазине."}</p>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:14px 0;font-size:14px;">
+      <div><strong>Цена:</strong> ${formatPrice(p.price)}</div>
+      <div><strong>Адрес:</strong> г. Тамбов, ул. Карла Маркса, 246</div>
+      <div><strong>Телефон:</strong> <a href="tel:+74752539614" style="color:#1d4ed8;font-weight:700;">+7 (4752) 53-96-14</a></div>
+    </div>
+    ${p.status === 'В наличии' && p.price > 0
+      ? `<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="addToCart('${p.id}');closeModal('detailsModal')">Добавить в корзину</button>`
+      : `<a class="btn btn-warn" style="display:block;text-align:center;text-decoration:none;padding:12px;" href="tel:+74752539614">Позвонить в магазин</a>`}
+  `;
+  openModal("detailsModal");
+}
+
+const CART_STORAGE_KEY = "specodezhda_tambov_cart_state_v1";
+
+function saveNativeCart() {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (e) {}
+}
+
+function loadNativeCart() {
+  try {
+    const rawSaved = localStorage.getItem(CART_STORAGE_KEY);
+    if (!rawSaved) return;
+    const parsed = JSON.parse(rawSaved);
+    if (Array.isArray(parsed)) {
+      cart = parsed;
+    }
+  } catch (e) {}
+}
+
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const ex = cart.find(c => c.id === id);
+  if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+  saveNativeCart();
+  updateCartUI();
+  toast("Добавлено: " + p.title);
+}
+
+function updateCartUI() {
+  saveNativeCart();
+  const countEl = document.getElementById("cartCount");
+  if (countEl) {
+    countEl.textContent = cart.reduce((s, c) => s + (c.qty || 1), 0);
+  }
+}
+
+const __el_openCartBtn = document.getElementById("openCartBtn"); if (__el_openCartBtn) __el_openCartBtn.onclick = () => {
+  const body = document.getElementById("cartBody");
+  if (cart.length === 0) {
+    body.innerHTML = `<p style="color:#64748b;">Корзина пуста.</p>`;
+  } else {
+    const sum = cart.reduce((s, c) => s + (c.price || 0) * (c.qty || 1), 0);
+    body.innerHTML = cart.map(c => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;">
+        <div><strong>${c.title}</strong><div style="font-size:12px;color:#64748b;">${c.qty} × ${formatPrice(c.price)}</div></div>
+        <button class="btn btn-light" onclick="removeCart('${c.id}')">×</button>
+      </div>
+    `).join("") + `<div style="margin-top:14px;font-size:18px;font-weight:800;">Итого: ${sum.toLocaleString("ru-RU")} ₽</div>
+    <p style="font-size:13px;color:#475569;">Для подтверждения позвоните <a href="tel:+74752539614">+7 (4752) 53-96-14</a> или приезжайте в магазин: г. Тамбов, ул. К. Маркса, 246.</p>`;
+  }
+  openModal("cartModal");
+};
+
+function removeCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  saveNativeCart();
+  updateCartUI();
+  const openBtn = document.getElementById("openCartBtn");
+  if (openBtn) openBtn.click();
+}
+
+loadNativeCart();
+updateCartUI();
+
+document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value; renderGrid(); };
+
+/* АДМИНКА */
+const __adminFab = document.getElementById("adminFab"); if (__adminFab) __adminFab.onclick = () => {
+  if (isAdmin) return;
+  const pass = prompt("Введите пароль администратора (по умолчанию 1234):");
+  if (pass === ADMIN_PASS) {
+    isAdmin = true;
+    document.getElementById("adminPanel").classList.add("open");
+    renderGrid();
+    toast("Режим админки включён");
+  } else if (pass !== null) alert("Неверный пароль");
+};
+const __adminExitBtn = document.getElementById("adminExitBtn"); if (__adminExitBtn) __adminExitBtn.onclick = () => {
+  isAdmin = false;
+  document.getElementById("adminPanel").classList.remove("open");
+  renderGrid();
+};
+const __el_adminAddBtn = document.getElementById("adminAddBtn"); if (__el_adminAddBtn) __el_adminAddBtn.onclick = () => {
+  document.getElementById("editTitle").textContent = "Добавить товар";
+  document.getElementById("editForm").reset();
+  document.getElementById("fId").value = "";
+  openModal("editModal");
+};
+function openEdit(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editTitle").textContent = "Редактировать товар";
+  document.getElementById("fId").value = p.id;
+  document.getElementById("fTitle").value = p.title;
+  document.getElementById("fCat").value = p.category;
+  document.getElementById("fPrice").value = p.price;
+  document.getElementById("fStatus").value = p.status;
+  document.getElementById("fDesc").value = p.desc || "";
+  document.getElementById("fImg").value = p.img || "";
+  openModal("editModal");
+}
+function deleteProduct(id) {
+  if (!confirm("Удалить этот товар?")) return;
+  products = products.filter(p => p.id !== id);
+  renderCats(); renderGrid();
+  toast("Товар удалён");
+}
+document.getElementById("fImgFile").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { document.getElementById("fImg").value = reader.result; };
+  reader.readAsDataURL(file);
+};
+document.getElementById("editForm").onsubmit = (e) => {
+  e.preventDefault();
+  const id = document.getElementById("fId").value || ("id_" + Date.now());
+  const item = {
+    id,
+    title: document.getElementById("fTitle").value.trim(),
+    category: document.getElementById("fCat").value,
+    price: parseInt(document.getElementById("fPrice").value, 10) || 0,
+    status: document.getElementById("fStatus").value,
+    desc: document.getElementById("fDesc").value.trim(),
+    img: document.getElementById("fImg").value.trim()
+  };
+  const idx = products.findIndex(p => p.id === id);
+  if (idx >= 0) products[idx] = item; else products.unshift(item);
+  closeModal("editModal");
+  renderCats(); renderGrid();
+  toast("Товар сохранён! Нажмите «Скачать готовый index.html».");
+};
+const __el_adminExportBtn = document.getElementById("adminExportBtn"); if (__el_adminExportBtn) __el_adminExportBtn.onclick = () => {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector("#adminPanel").classList.remove("open");
+  clone.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
+  clone.querySelector("#CATALOG_DATA").textContent = "\nwindow.INITIAL_PRODUCTS = " + JSON.stringify(products, null, 2) + ";\n";
+  const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  a.click();
+  toast("Файл index.html скачан!");
+};
+
+renderCats();
+renderGrid();
+</script>
+<script>
+(function(){
+  if (window.__SB_BEST_SYNC_SINGLE__) return;
+  window.__SB_BEST_SYNC_SINGLE__ = true;
+
+  const SB_BASE = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  const CAT_TO_DEPT = {
+    "Спецобувь": "shoes",
+    "Огнетушители и пож. инвентарь": "fire",
+    "Зима и демисезон": "winter",
+    "Рабочая форма (Лето)": "summer",
+    "Одежда сварщика": "welder",
+    "Сигнальная и влагостойкая": "signal",
+    "СИЗ и перчатки": "siz",
+    "Медицина и HoReCa": "med"
+  };
+  const DEPT_TO_CAT = Object.fromEntries(Object.entries(CAT_TO_DEPT).map(([k, v]) => [v, k]));
+
+  function fromRow(x){
+    return {
+      id: String(x.id),
+      category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
+      title: x.title || x.name || "Без названия",
+      price: Number(x.price) || 0,
+      status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
+      desc: x.desc || x.short_desc || "",
+      img: x.img || x.photo || "",
+      hidden: Boolean(x.hidden)
+    };
+  }
+
+  function toPayload(item){
+    return {
+      name: item.title,
+      dept: CAT_TO_DEPT[item.category] || "shoes",
+      price: Number(item.price) || 0,
+      status: item.status || "В наличии",
+      short_desc: item.desc || "",
+      photo: item.img || "",
+      hidden: Boolean(item.hidden)
+    };
+  }
+
+  async function loadFromSupabase(){
+    try {
+      const r = await fetch(SB_BASE + "?select=*&order=id.asc", { headers: SB_HDR });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined") return;
+      const seen = new Set();
+      const list = [];
+      for (const row of rows) {
+        if (row.hidden) continue;
+        const item = fromRow(row);
+        if (seen.has(item.id)) continue;
+        seen.add(item.id);
+        list.push(item);
+      }
+      products.length = 0;
+      products.push(...list);
+      if (typeof renderCats === "function") renderCats();
+      if (typeof renderGrid === "function") renderGrid();
+    } catch (e) {
+      console.warn("Supabase load error:", e);
+    }
+  }
+
+  let isSaving = false;
+  const editForm = document.getElementById("editForm");
+  if (editForm) {
+    editForm.addEventListener("submit", async function(e){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (isSaving) return;
+      isSaving = true;
+
+      try {
+        const rawId = document.getElementById("fId").value.trim();
+        const isEdit = Boolean(rawId);
+        const item = {
+          id: rawId || ("prod_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          title: document.getElementById("fTitle").value.trim(),
+          category: document.getElementById("fCat").value,
+          price: parseInt(document.getElementById("fPrice").value, 10) || 0,
+          status: document.getElementById("fStatus").value,
+          desc: document.getElementById("fDesc").value.trim(),
+          img: document.getElementById("fImg").value.trim(),
+          hidden: false
+        };
+
+        let saved = item;
+        if (isEdit) {
+          const r = await fetch(SB_BASE + "?id=eq." + encodeURIComponent(rawId), {
+            method: "PATCH",
+            headers: SB_HDR,
+            body: JSON.stringify(toPayload(item))
+          });
+          if (r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr) && arr[0]) saved = fromRow(arr[0]);
+          }
+        } else {
+          const r = await fetch(SB_BASE, {
+            method: "POST",
+            headers: SB_HDR,
+            body: JSON.stringify(toPayload(item))
+          });
+          if (r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr) && arr[0]) saved = fromRow(arr[0]);
+          }
+        }
+
+        products = products.filter(p => String(p.id) !== String(saved.id));
+        products.unshift(saved);
+
+        if (typeof closeModal === "function") closeModal("editModal");
+        if (typeof renderCats === "function") renderCats();
+        if (typeof renderGrid === "function") renderGrid();
+        if (typeof toast === "function") toast("Сохранено в базу");
+      } catch (err) {
+        console.warn("Supabase save error:", err);
+        if (typeof toast === "function") toast("Ошибка сохранения");
+      } finally {
+        isSaving = false;
+      }
+    }, true);
+  }
+
+  window.deleteProduct = async function(id){
+    if (!confirm("Удалить этот товар?")) return;
+    try {
+      await fetch(SB_BASE + "?id=eq." + encodeURIComponent(String(id)), {
+        method: "DELETE",
+        headers: SB_HDR
+      });
+    } catch (e) {
+      console.warn("Supabase delete error:", e);
+    }
+    products = products.filter(p => String(p.id) !== String(id));
+    if (typeof renderCats === "function") renderCats();
+    if (typeof renderGrid === "function") renderGrid();
+    if (typeof toast === "function") toast("Товар удалён");
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(loadFromSupabase, 50));
+  } else {
+    setTimeout(loadFromSupabase, 50);
+  }
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_EXACT_SYNC__) return;
+  window.__SB_EXACT_SYNC__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  const DEPT_TO_CAT = {
+    "shoes": "Спецобувь",
+    "fire": "Огнетушители и пож. инвентарь",
+    "winter": "Зима и демисезон",
+    "summer": "Рабочая форма (Лето)",
+    "welder": "Одежда сварщика",
+    "signal": "Сигнальная и влагостойкая",
+    "siz": "СИЗ и перчатки",
+    "med": "Медицина и HoReCa"
+  };
+
+  async function applyExactCatalog(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined") return;
+
+      const fresh = rows
+        .filter(x => x && !x.hidden)
+        .map(x => ({
+          id: String(x.id),
+          category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
+          title: x.title || x.name || "Без названия",
+          price: Number(x.price) || 0,
+          status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
+          desc: x.desc || x.short_desc || "",
+          img: x.img || x.photo || "",
+          hidden: false
+        }));
+
+      products.length = 0;
+      products.push(...fresh);
+
+      if (typeof renderCats === "function") renderCats();
+      if (typeof renderGrid === "function") renderGrid();
+    } catch (e) {
+      console.warn("Exact sync error:", e);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(applyExactCatalog, 80));
+  } else {
+    setTimeout(applyExactCatalog, 80);
+  }
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_EXACT_SYNC__) return;
+  window.__SB_EXACT_SYNC__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  const DEPT_TO_CAT = {
+    "shoes": "Спецобувь",
+    "fire": "Огнетушители и пож. инвентарь",
+    "winter": "Зима и демисезон",
+    "summer": "Рабочая форма (Лето)",
+    "welder": "Одежда сварщика",
+    "signal": "Сигнальная и влагостойкая",
+    "siz": "СИЗ и перчатки",
+    "med": "Медицина и HoReCa"
+  };
+
+  async function applyExactCatalog(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined") return;
+
+      const fresh = rows
+        .filter(x => x && !x.hidden)
+        .map(x => ({
+          id: String(x.id),
+          category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
+          title: x.title || x.name || "Без названия",
+          price: Number(x.price) || 0,
+          status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
+          desc: x.desc || x.short_desc || "",
+          img: x.img || x.photo || "",
+          hidden: false
+        }));
+
+      products.length = 0;
+      products.push(...fresh);
+
+      if (typeof renderCats === "function") renderCats();
+      if (typeof renderGrid === "function") renderGrid();
+    } catch (e) {
+      console.warn("Exact sync error:", e);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(applyExactCatalog, 80));
+  } else {
+    setTimeout(applyExactCatalog, 80);
+  }
+})();
+</script>
+<script>
+(function(){
+if (window.__SB_CLEAN_CARD_DESC__) return;
+window.__SB_CLEAN_CARD_DESC__ = true;
+
+function sanitizeCards(){
+if (typeof products !== "undefined" && Array.isArray(products)) {
+  for (const p of products) {
+    if (!p || typeof p.desc !== "string") continue;
+    p.desc = p.desc
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+}
+
+const cards = document.querySelectorAll(".card, .product-card, .item-card, article");
+cards.forEach((card) => {
+  card.querySelectorAll("p, div, span, small").forEach((el) => {
+    if (el.children.length > 0) return;
+    const t = (el.textContent || "").trim();
+    if (/^(В наличии|Под заказ)\s*[•|].*Редактировать/i.test(t) || /Редактировать\s*[•|]\s*[×✕🗑]/i.test(t)) {
+      el.textContent = t
+        .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+        .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+        .trim();
+    }
+  });
+});
+}
+
+const origRender = window.renderGrid;
+if (typeof origRender === "function") {
+window.renderGrid = function(){
+  sanitizeCards();
+  const res = origRender.apply(this, arguments);
+  sanitizeCards();
+  return res;
+};
+}
+setTimeout(sanitizeCards, 150);
+setTimeout(sanitizeCards, 600);
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_MODAL_CLEAN_ESC__) return;
+  window.__SB_MODAL_CLEAN_ESC__ = true;
+
+  function findOpenModal(){
+    const els = document.querySelectorAll("[class*='modal'], [class*='popup'], [id*='modal'], [id*='popup']");
+    for (const el of els) {
+      if (el.id === "map-section") continue;
+      const st = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0 && r.width > 150 && r.height > 150) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function triggerClose(modal){
+    if (!modal) return;
+    const btn = modal.querySelector("button, [role='button']");
+    const closeBtn = Array.from(modal.querySelectorAll("button, [role='button']")).find(b => {
+      const txt = (b.textContent || "").trim();
+      const cls = (b.className || "").toString().toLowerCase();
+      return txt === "×" || txt === "✕" || cls.includes("close");
+    }) || btn;
+    if (closeBtn) closeBtn.click();
+    modal.classList.remove("open", "active", "show");
+  }
+
+  document.addEventListener("click", function(e){
+    const modal = findOpenModal();
+    if (!modal) return;
+    if (e.target === modal) {
+      triggerClose(modal);
+    }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") {
+      const modal = findOpenModal();
+      if (modal) triggerClose(modal);
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_FIX_MODAL_DESC__) return;
+  window.__SB_FIX_MODAL_DESC__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  function cleanDesc(v){
+    return String(v || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function syncDescriptionsFromDb(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
+
+      const byId = new Map();
+      const byTitle = new Map();
+      for (const row of rows) {
+        const d = cleanDesc(row.short_desc ?? row.shortDesc ?? row.desc ?? "");
+        if (row.id !== undefined && row.id !== null) byId.set(String(row.id), d);
+        const titleKey = String(row.name || row.title || "").trim().toLowerCase();
+        if (titleKey) byTitle.set(titleKey, d);
+      }
+
+      let changed = false;
+      for (const p of products) {
+        if (!p) continue;
+        const dbDesc = byId.get(String(p.id)) ?? byTitle.get(String(p.title || p.name || "").trim().toLowerCase());
+        const finalDesc = cleanDesc(dbDesc || p.short_desc || p.shortDesc || p.desc || "");
+        if (finalDesc && p.desc !== finalDesc) {
+          p.desc = finalDesc;
+          p.short_desc = finalDesc;
+          p.shortDesc = finalDesc;
+          changed = true;
+        }
+      }
+      if (changed && typeof renderGrid === "function") {
+        renderGrid();
+      }
+    } catch (e) {
+      console.warn("Desc sync error:", e);
+    }
+  }
+
+  function injectDescIntoOpenModal(titleText){
+    if (typeof products === "undefined" || !Array.isArray(products)) return;
+    const normTitle = String(titleText || "").trim().toLowerCase();
+    const item = products.find(p => String(p.title || p.name || "").trim().toLowerCase() === normTitle)
+      || products.find(p => normTitle && String(p.title || p.name || "").trim().toLowerCase().includes(normTitle));
+    const descVal = cleanDesc(item ? (item.desc || item.short_desc || item.shortDesc || "") : "");
+    if (!descVal) return;
+
+    const modals = Array.from(document.querySelectorAll("*")).filter(el => {
+      const st = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0 && r.width > 200 && r.height > 150 && (st.position === "fixed" || /modal|popup|dialog/i.test(String(el.className || "") + " " + String(el.id || "")));
+    });
+
+    for (const m of modals) {
+      const nodes = Array.from(m.querySelectorAll("p, div, span"));
+      for (const n of nodes) {
+        if (n.children.length > 0) continue;
+        const t = (n.textContent || "").trim();
+        if (/описание уточняйте в магазине/i.test(t) || t === descVal) {
+          n.textContent = descVal;
+          return;
+        }
+      }
+      const priceBlock = Array.from(m.querySelectorAll("p, div")).find(el => /цена\s*:/i.test(el.textContent || ""));
+      if (priceBlock && priceBlock.parentElement) {
+        let descBox = m.querySelector("[data-sb-desc-box='1']");
+        if (!descBox) {
+          descBox = document.createElement("p");
+          descBox.setAttribute("data-sb-desc-box", "1");
+          descBox.style.margin = "10px 0 12px";
+          descBox.style.lineHeight = "1.45";
+          priceBlock.parentElement.insertBefore(descBox, priceBlock);
+        }
+        descBox.textContent = descVal;
+        return;
+      }
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    const trigger = e.target.closest("button, a, .card, .product-card, [onclick]");
+    if (!trigger) return;
+    const card = trigger.closest(".card, .product-card, article") || trigger;
+    const heading = card.querySelector("h3, h4, .title, .name, strong");
+    const titleText = heading ? heading.textContent.trim() : "";
+    setTimeout(() => injectDescIntoOpenModal(titleText), 40);
+    setTimeout(() => injectDescIntoOpenModal(titleText), 180);
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", () => setTimeout(syncDescriptionsFromDb, 120));
+  setTimeout(syncDescriptionsFromDb, 400);
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_OBS_MODAL_DESC__) return;
+  window.__SB_OBS_MODAL_DESC__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  let dbCacheByTitle = new Map();
+  let dbCacheById = new Map();
+
+  function cleanText(v){
+    return String(v || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function refreshDbCache(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return;
+      const byT = new Map();
+      const byI = new Map();
+      for (const row of rows) {
+        const d = cleanText(row.short_desc ?? row.shortDesc ?? row.desc ?? "");
+        const title = String(row.name || row.title || "").trim().toLowerCase();
+        if (d && title) byT.set(title, d);
+        if (d && row.id !== undefined && row.id !== null) byI.set(String(row.id), d);
+      }
+      dbCacheByTitle = byT;
+      dbCacheById = byI;
+    } catch (_) {}
+  }
+
+  function getDescForTitle(title){
+    const key = String(title || "").trim().toLowerCase();
+    if (typeof products !== "undefined" && Array.isArray(products)) {
+      const p = products.find(x => String(x.title || x.name || "").trim().toLowerCase() === key)
+        || products.find(x => key && String(x.title || x.name || "").trim().toLowerCase().includes(key));
+      if (p) {
+        const fromArr = cleanText(p.short_desc || p.shortDesc || p.desc || "");
+        if (fromArr) return fromArr;
+        if (p.id !== undefined && dbCacheById.has(String(p.id))) return dbCacheById.get(String(p.id));
+      }
+    }
+    if (key && dbCacheByTitle.has(key)) return dbCacheByTitle.get(key);
+    return "";
+  }
+
+  function applyToVisibleModals(){
+    const nodes = Array.from(document.querySelectorAll("*"));
+    for (const el of nodes) {
+      if (el.children.length > 0) continue;
+      const txt = (el.textContent || "").trim();
+      if (!/описание уточняйте в магазине/i.test(txt)) continue;
+
+      const modal = el.closest("[class*='modal'], [class*='popup'], [class*='dialog'], [id*='modal'], [id*='popup']") || el.parentElement;
+      if (!modal) continue;
+
+      const heading = modal.querySelector("h1, h2, h3, h4, .modal-title, .title");
+      const title = heading ? heading.textContent.trim() : "";
+      const realDesc = getDescForTitle(title);
+      if (realDesc) {
+        el.textContent = realDesc;
+      }
+    }
+  }
+
+  refreshDbCache();
+  setInterval(refreshDbCache, 5000);
+
+  const observer = new MutationObserver(() => {
+    applyToVisibleModals();
+  });
+  observer.observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  setTimeout(applyToVisibleModals, 100);
+  setTimeout(applyToVisibleModals, 500);
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_DIRECT_DESC_V3__) return;
+  window.__SB_DIRECT_DESC_V3__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  let sbRowsCache = [];
+
+  function pickDesc(obj){
+    if (!obj || typeof obj !== "object") return "";
+    const raw = obj.short_desc ?? obj.shortDesc ?? obj.desc ?? obj.description ?? "";
+    return String(raw || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function fetchSbNow(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return [];
+      const data = await r.json();
+      if (Array.isArray(data)) {
+        sbRowsCache = data;
+        if (typeof products !== "undefined" && Array.isArray(products)) {
+          for (const p of products) {
+            const match = data.find(row =>
+              (row.id !== undefined && String(row.id) === String(p.id)) ||
+              (String(row.name || row.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
+            );
+            const d = pickDesc(match);
+            if (d) {
+              p.desc = d;
+              p.short_desc = d;
+              p.shortDesc = d;
+            }
+          }
+        }
+      }
+      return sbRowsCache;
+    } catch (_) {
+      return sbRowsCache;
+    }
+  }
+
+  function findDescByTitle(title){
+    const t = String(title || "").trim().toLowerCase();
+    if (!t) return "";
+
+    if (typeof products !== "undefined" && Array.isArray(products)) {
+      const p = products.find(x => String(x.title || x.name || "").trim().toLowerCase() === t)
+        || products.find(x => String(x.title || x.name || "").trim().toLowerCase().includes(t));
+      const d1 = pickDesc(p);
+      if (d1) return d1;
+    }
+
+    const r = sbRowsCache.find(x => String(x.name || x.title || "").trim().toLowerCase() === t)
+      || sbRowsCache.find(x => String(x.name || x.title || "").trim().toLowerCase().includes(t));
+    return pickDesc(r);
+  }
+
+  function replacePlaceholderInDom(){
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (/описание уточняйте в магазине/i.test(node.nodeValue || "")) {
+        textNodes.push(node);
+      }
+    }
+    if (!textNodes.length) return;
+
+    for (const tn of textNodes) {
+      const parent = tn.parentElement;
+      const container = parent ? (parent.closest("div, section, article, aside") || parent) : null;
+      const heading = container ? container.querySelector("h1, h2, h3, h4, .title, .modal-title") : null;
+      const title = heading ? heading.textContent.trim() : "";
+      const desc = findDescByTitle(title) || (sbRowsCache.length ? pickDesc(sbRowsCache[sbRowsCache.length - 1]) : "");
+      if (desc) {
+        tn.nodeValue = desc;
+      }
+    }
+  }
+
+  fetchSbNow().then(replacePlaceholderInDom);
+
+  document.addEventListener("click", function(){
+    fetchSbNow().then(replacePlaceholderInDom);
+    setTimeout(replacePlaceholderInDom, 60);
+    setTimeout(replacePlaceholderInDom, 250);
+  }, true);
+
+  const obs = new MutationObserver(() => replacePlaceholderInDom());
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<script>
+(function(){
+  if (window.__SB_SHOWDETAILS_PATCHED__) return;
+  window.__SB_SHOWDETAILS_PATCHED__ = true;
+
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  function cleanDesc(v){
+    return String(v || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function refreshDescriptions(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
+
+      for (const p of products) {
+        const match = rows.find(row =>
+          (row.id !== undefined && String(row.id) === String(p.id)) ||
+          (String(row.name || row.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
+        );
+        const d = cleanDesc(match ? (match.short_desc || match.shortDesc || match.desc || "") : (p.desc || p.short_desc || ""));
+        if (d) {
+          p.desc = d;
+          p.short_desc = d;
+        }
+      }
+      if (typeof renderGrid === "function") renderGrid();
+    } catch (_) {}
+  }
+
+  const origShowDetails = window.showDetails;
+  if (typeof origShowDetails === "function") {
+    window.showDetails = function(id){
+      if (typeof products !== "undefined" && Array.isArray(products)) {
+        const p = products.find(x => String(x.id) === String(id));
+        if (p) {
+          const d = cleanDesc(p.short_desc || p.shortDesc || p.desc || "");
+          if (d) p.desc = d;
+        }
+      }
+      const res = origShowDetails.apply(this, arguments);
+      setTimeout(() => {
+        const descEl = document.getElementById("sb-modal-desc");
+        if (descEl && typeof products !== "undefined" && Array.isArray(products)) {
+          const p = products.find(x => String(x.id) === String(id));
+          const d = cleanDesc(p ? (p.short_desc || p.shortDesc || p.desc || "") : "");
+          if (d) descEl.textContent = d;
+        }
+      }, 20);
+      return res;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(refreshDescriptions, 120));
+  } else {
+    setTimeout(refreshDescriptions, 120);
+  }
+})();
+</script>
+<script>
+(function(){
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+  function cleanTxt(v){
+    return String(v || "")
+      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+      .trim();
+  }
+
+  async function pullDescriptions(){
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
+
+      let updated = false;
+      for (const p of products) {
+        const row = rows.find(x =>
+          (x.id !== undefined && String(x.id) === String(p.id)) ||
+          (String(x.name || x.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
+        );
+        const d = cleanTxt(row ? (row.short_desc || row.shortDesc || row.desc || row.description || "") : (p.desc || p.short_desc || ""));
+        if (d && p.desc !== d) {
+          p.desc = d;
+          p.short_desc = d;
+          updated = true;
+        }
+      }
+      if (updated && typeof renderGrid === "function") renderGrid();
+    } catch (_) {}
+  }
+
+  const baseShowDetails = window.showDetails;
+  if (typeof baseShowDetails === "function" && !baseShowDetails.__sbWrapped) {
+    const wrapped = function(id){
+      if (typeof products !== "undefined" && Array.isArray(products)) {
+        const p = products.find(x => String(x.id) === String(id));
+        if (p) {
+          const d = cleanTxt(p.short_desc || p.shortDesc || p.desc || p.description || "");
+          if (d) p.desc = d;
+        }
+      }
+      const out = baseShowDetails.apply(this, arguments);
+      setTimeout(() => {
+        const box = document.getElementById("sb-modal-desc");
+        if (box && typeof products !== "undefined" && Array.isArray(products)) {
+          const p = products.find(x => String(x.id) === String(id));
+          const d = cleanTxt(p ? (p.short_desc || p.shortDesc || p.desc || p.description || "") : "");
+          if (d) box.textContent = d;
+        }
+      }, 30);
+      return out;
+    };
+    wrapped.__sbWrapped = true;
+    window.showDetails = wrapped;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(pullDescriptions, 100));
+  } else {
+    setTimeout(pullDescriptions, 100);
+  }
+})();
+</script>
+<script>
+(function(){
+if (window.__SB_DESC_V4__) return;
+window.__SB_DESC_V4__ = true;
+
+const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+
+function cleanStr(v){
+return String(v || "")
+  .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
+  .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
+  .trim();
+}
+
+async function syncDesc(){
+try {
+  const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
+  if (!r.ok) return;
+  const rows = await r.json();
+  if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
+
+  let changed = false;
+  for (const p of products) {
+    const match = rows.find(x =>
+      (x.id !== undefined && String(x.id) === String(p.id)) ||
+      (String(x.name || x.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
+    );
+    const d = cleanStr(match ? (match.short_desc || match.shortDesc || match.desc || match.description || "") : (p.desc || p.short_desc || ""));
+    if (d && cleanStr(p.desc) !== d) {
+      p.desc = d;
+      p.short_desc = d;
+      changed = true;
+    }
+  }
+  if (changed && typeof renderGrid === "function") renderGrid();
+} catch (_) {}
+}
+
+const orig = window.showDetails;
+if (typeof orig === "function") {
+window.showDetails = function(id){
+  if (typeof products !== "undefined" && Array.isArray(products)) {
+    const p = products.find(x => String(x.id) === String(id));
+    if (p) {
+      const d = cleanStr(p.short_desc || p.shortDesc || p.desc || p.description || "");
+      if (d) p.desc = d;
+    }
+  }
+  const res = orig.apply(this, arguments);
+  setTimeout(() => {
+    const el = document.getElementById("sb-desc-view");
+    if (el && typeof products !== "undefined" && Array.isArray(products)) {
+      const p = products.find(x => String(x.id) === String(id));
+      const d = cleanStr(p ? (p.short_desc || p.shortDesc || p.desc || p.description || "") : "");
+      if (d) el.textContent = d;
+    }
+  }, 25);
+  return res;
+};
+}
+
+setTimeout(syncDesc, 150);
+})();
+</script>
+<script>
+(function(){
+  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
+  const STYLE_ID = "clean-short-desc-style";
+  const ATTR_MARK = "data-clean-short-desc";
+
+  function isTemplateLine(v) {
+    const s = String(v || "").trim();
+    if (!s) return false;
+    if (/^(В наличии|Под заказ)\s*[•·|]/i.test(s)) return true;
+    if (/Цена по запросу/i.test(s) && /[•·|]/.test(s)) return true;
+    return false;
+  }
+
+  function pickClean(...vals) {
+    for (const v of vals) {
+      const s = String(v || "").trim();
+      if (s && !isTemplateLine(s)) return s;
+    }
+    return "";
+  }
+
+  function ensureStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      .clean-short-desc-box {
+        margin: 8px 0 10px;
+        padding: 8px 11px;
+        border-left: 3px solid #2563eb;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: pre-line;
+        word-break: break-word;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function getDescMapFromLocalStorage() {
+    const map = new Map();
+    const keys = ["__clean_short_desc_v1__", "__sb_user_short_desc__", "__sb_desc_drafts__"];
+    for (const k of keys) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(k) || "{}");
+        if (raw && typeof raw === "object") {
+          for (const [name, val] of Object.entries(raw)) {
+            const clean = pickClean(val);
+            const normName = String(name || "").trim().toLowerCase();
+            if (normName && clean && !map.has(normName)) {
+              map.set(normName, clean);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return map;
+  }
+
+  async function fetchDbMap() {
+    const byId = new Map();
+    const byName = new Map();
+    try {
+      const r = await fetch(SB_URL, { headers: SB_HEADERS, cache: "no-store" });
+      if (!r.ok) return { byId, byName };
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return { byId, byName };
+      for (const row of rows) {
+        const clean = pickClean(row.short_desc);
+        if (!clean) continue;
+        if (row.id != null) byId.set(String(row.id), clean);
+        const normName = String(row.name || "").trim().toLowerCase();
+        if (normName) byName.set(normName, clean);
+      }
+    } catch (_) {}
+    return { byId, byName };
+  }
+
+  function findProductForCard(card, list, byId, byName, lsMap) {
+    const titleEl = card.querySelector("h1, h2, h3, h4, [class*='title' i], [class*='name' i]");
+    const rawTitle = titleEl ? String(titleEl.textContent || "").trim() : "";
+    const normTitle = rawTitle.toLowerCase();
+
+    let matched = null;
+    if (Array.isArray(list) && normTitle) {
+      matched = list.find(p => String(p.name || p.title || "").trim().toLowerCase() === normTitle) || null;
+    }
+
+    const idKey = matched && matched.id != null ? String(matched.id) : "";
+    const desc = pickClean(
+      idKey && byId.get(idKey),
+      normTitle && byName.get(normTitle),
+      matched && matched.short_desc,
+      matched && matched.shortDesc,
+      normTitle && lsMap.get(normTitle),
+      matched && matched.desc
+    );
+
+    if (matched && desc) {
+      matched.short_desc = desc;
+      matched.shortDesc = desc;
+      matched.desc = desc;
+    }
+
+    return { titleEl, desc };
+  }
+
+  function renderCleanDescriptions(dbMaps) {
+    ensureStyles();
+    const list = Array.isArray(window.products) ? window.products : [];
+    const lsMap = getDescMapFromLocalStorage();
+    const byId = dbMaps?.byId || new Map();
+    const byName = dbMaps?.byName || new Map();
+
+    const cards = document.querySelectorAll("article, .card, .product-card, [class*='product' i]");
+    for (const card of cards) {
+      if (card.querySelector("button, input, select, textarea") && !card.querySelector("h2, h3, h4, .title, .name")) {
+        continue;
+      }
+      const { titleEl, desc } = findProductForCard(card, list, byId, byName, lsMap);
+      if (!titleEl) continue;
+
+      let box = card.querySelector(`.clean-short-desc-box[${ATTR_MARK}="1"]`);
+      if (!desc) {
+        if (box) box.remove();
+        continue;
+      }
+
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "clean-short-desc-box";
+        box.setAttribute(ATTR_MARK, "1");
+        titleEl.insertAdjacentElement("afterend", box);
+      }
+      if (box.textContent !== desc) {
+        box.textContent = desc;
+      }
+    }
+  }
+
+  let cachedMaps = { byId: new Map(), byName: new Map() };
+
+  async function refreshAll() {
+    cachedMaps = await fetchDbMap();
+    renderCleanDescriptions(cachedMaps);
+  }
+
+  refreshAll();
+  setInterval(() => renderCleanDescriptions(cachedMaps), 400);
+  // refreshAll interval paused until valid anon key/RLS is set
+})();
+</script>
+
+
+<script id="work-hours-script">
+  (function () {
+    function isStoreOpenTambov() {
+      var now = new Date();
+      var msk = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+      var day = msk.getUTCDay(); // 0 = Вс, 1 = Пн, ..., 6 = Сб
+      var minutes = msk.getUTCHours() * 60 + msk.getUTCMinutes();
+
+      if (day >= 1 && day <= 5) {
+        return minutes >= 9 * 60 && minutes < 17 * 60;
+      }
+      if (day === 6) {
+        return minutes >= 9 * 60 && minutes < 13 * 60;
+      }
+      return false;
+    }
+
+    function updateAddressStatus() {
+      var open = isStoreOpenTambov();
+      var color = open ? '#16a34a' : '#dc2626';
+      var title = open ? 'Магазин сейчас открыт' : 'Магазин сейчас закрыт';
+
+      // Ищем элементы в шапке с адресом магазина (кроме большого левого баннера/плашки)
+      var els = document.querySelectorAll('.city-info span, .city-info a, header .address, header span');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var txt = (el.textContent || '').trim();
+        if (txt.indexOf('К. Маркса, 246') !== -1 && txt.indexOf('Сейчас закрыто') === -1 && txt.indexOf('Открыто сейчас') === -1) {
+          el.textContent = '● г. Тамбов, К. Маркса, 246';
+          el.style.color = color;
+          el.style.fontWeight = '600';
+          el.style.transition = 'color 0.25s ease';
+          el.title = title;
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateAddressStatus);
+    } else {
+      updateAddressStatus();
+    }
+    setInterval(updateAddressStatus, 60000);
+  })();
+</script>
+
+
+
+<script id="modal-enhancer-safe">
+  (function () {
+    var MIN_S = 1;
+    var MAX_S = 3;
+    var busy = false;
+    var obs = null;
+
+    function setupZoomForImage(img, modal) {
+      if (!img || img.dataset.zoomInit === '1') return;
+      if (img.closest('.prod-zoom-box')) return;
+      var r = img.getBoundingClientRect();
+      if ((r.width > 0 && r.width < 70) && (r.height > 0 && r.height < 70)) return;
+
+      img.dataset.zoomInit = '1';
+
+      var box = document.createElement('div');
+      box.className = 'prod-zoom-box';
+
+      var controls = document.createElement('div');
+      controls.className = 'prod-zoom-controls';
+
+      var btnMinus = document.createElement('button');
+      btnMinus.type = 'button';
+      btnMinus.className = 'prod-zoom-btn';
+      btnMinus.textContent = '−';
+      btnMinus.title = 'Отдалить';
+
+      var valEl = document.createElement('span');
+      valEl.className = 'prod-zoom-val';
+      valEl.textContent = '100%';
+
+      var btnPlus = document.createElement('button');
+      btnPlus.type = 'button';
+      btnPlus.className = 'prod-zoom-btn';
+      btnPlus.textContent = '+';
+      btnPlus.title = 'Приблизить';
+
+      controls.appendChild(btnMinus);
+      controls.appendChild(valEl);
+      controls.appendChild(btnPlus);
+
+      img.parentNode.insertBefore(box, img);
+      box.appendChild(img);
+      box.appendChild(controls);
+
+      var scale = 1, tx = 0, ty = 0;
+      var isDragging = false, dragMoved = false, startX = 0, startY = 0;
+
+      function clamp() {
+        if (scale <= 1) { tx = 0; ty = 0; return; }
+        var maxX = (box.clientWidth * (scale - 1)) / 2;
+        var maxY = (box.clientHeight * (scale - 1)) / 2;
+        tx = Math.max(-maxX, Math.min(maxX, tx));
+        ty = Math.max(-maxY, Math.min(maxY, ty));
+      }
+
+      function render() {
+        clamp();
+        img.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+        valEl.textContent = Math.round(scale * 100) + '%';
+        box.classList.toggle('is-zoomed', scale > 1);
+      }
+
+      function setZoom(nextScale) {
+        scale = Math.max(MIN_S, Math.min(MAX_S, Math.round(nextScale * 100) / 100));
+        render();
+      }
+
+      controls.addEventListener('click', function (e) { e.stopPropagation(); });
+      btnPlus.addEventListener('click', function (e) { e.stopPropagation(); setZoom(scale + 0.5); });
+      btnMinus.addEventListener('click', function (e) { e.stopPropagation(); setZoom(scale - 0.5); });
+
+      box.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setZoom(scale + (e.deltaY < 0 ? 0.35 : -0.35));
+      }, { passive: false });
+
+      box.addEventListener('mousedown', function (e) {
+        if (e.button !== 0 || scale <= 1) return;
+        isDragging = true;
+        dragMoved = false;
+        box.classList.add('is-dragging');
+        startX = e.clientX - tx;
+        startY = e.clientY - ty;
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!isDragging) return;
+        dragMoved = true;
+        tx = e.clientX - startX;
+        ty = e.clientY - startY;
+        render();
+      });
+
+      window.addEventListener('mouseup', function () {
+        if (!isDragging) return;
+        isDragging = false;
+        box.classList.remove('is-dragging');
+      });
+
+      box.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (dragMoved) { dragMoved = false; return; }
+        setZoom(scale > 1 ? 1 : 2);
+      });
+
+      if (modal && !modal.dataset.zoomResetBound) {
+        modal.dataset.zoomResetBound = '1';
+        modal.addEventListener('click', function (e) {
+          var t = e.target;
+          if (t === modal || (t.closest && t.closest('[class*="close"], .modal-close, button[aria-label*="Закрыть"]'))) {
+            scale = 1; tx = 0; ty = 0; render();
+          }
+        });
+      }
+    }
+
+    function setupQtyForModal(modal) {
+      var btns = Array.prototype.slice.call(modal.querySelectorAll('button'));
+      var addBtn = btns.find(function (b) {
+        return /добавить в корзину/i.test((b.textContent || '').trim());
+      });
+      if (!addBtn) return;
+
+      var parent = addBtn.parentNode;
+      if (!parent || parent.classList.contains('modal-cart-row')) return;
+      if (parent.querySelector('.modal-qty-box')) return;
+
+      var row = document.createElement('div');
+      row.className = 'modal-cart-row';
+
+      var box = document.createElement('div');
+      box.className = 'modal-qty-box';
+
+      var btnDec = document.createElement('button');
+      btnDec.type = 'button';
+      btnDec.className = 'modal-qty-btn';
+      btnDec.textContent = '−';
+
+      var input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = '999';
+      input.value = '1';
+      input.className = 'modal-qty-input';
+
+      var btnInc = document.createElement('button');
+      btnInc.type = 'button';
+      btnInc.className = 'modal-qty-btn';
+      btnInc.textContent = '+';
+
+      function getQty() {
+        var v = parseInt(input.value, 10);
+        if (isNaN(v) || v < 1) v = 1;
+        input.value = String(v);
+        return v;
+      }
+
+      btnDec.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var v = getQty();
+        if (v > 1) { input.value = String(v - 1); }
+      });
+
+      btnInc.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        input.value = String(getQty() + 1);
+      });
+
+      input.addEventListener('change', getQty);
+      input.addEventListener('blur', getQty);
+
+      box.appendChild(btnDec);
+      box.appendChild(input);
+      box.appendChild(btnInc);
+
+      parent.insertBefore(row, addBtn);
+      row.appendChild(box);
+      row.appendChild(addBtn);
+
+      addBtn.addEventListener('click', function () {
+        var q = getQty();
+        addBtn.dataset.qty = String(q);
+        window.selectedModalQty = q;
+      }, true);
+    }
+
+    function runOnce() {
+      if (busy) return;
+      busy = true;
+      if (obs) obs.disconnect();
+
+      try {
+        var modals = document.querySelectorAll('.modal, [class*="modal"], [id*="modal"]');
+        modals.forEach(function (modal) {
+          setupQtyForModal(modal);
+          modal.querySelectorAll('img').forEach(function (img) {
+            setupZoomForImage(img, modal);
+          });
+        });
+      } finally {
+        busy = false;
+        if (obs && document.body) {
+          obs.observe(document.body, { childList: true, subtree: true });
+        }
+      }
+    }
+
+    var timer = null;
+    function scheduleRun() {
+      if (busy) return;
+      clearTimeout(timer);
+      timer = setTimeout(runOnce, 60);
+    }
+
+    obs = new MutationObserver(scheduleRun);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        runOnce();
+      });
+    } else {
+      runOnce();
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(runOnce, 80);
+    });
+  })();
+</script>
+
+
+
+<script id="cart-modal-script">
+  (function () {
+    function prettifyCart() {
+      var headings = Array.prototype.slice.call(document.querySelectorAll('h1, h2, h3, .modal-title, [class*="title"]'));
+      var titleEl = headings.find(function (el) {
+        return /^\s*корзина\s*$/i.test((el.textContent || '').trim());
+      });
+      if (!titleEl) return;
+
+      var modalBox = titleEl.closest('.modal-content, .modal-dialog, .modal-box, .modal, [class*="modal"], [class*="cart"]') || titleEl.parentElement;
+      if (!modalBox) return;
+
+      modalBox.classList.add('cart-clean-modal');
+      titleEl.classList.add('cart-clean-title');
+
+      if (titleEl.parentElement && titleEl.parentElement !== modalBox && !titleEl.parentElement.classList.contains('cart-clean-header')) {
+        var hp = titleEl.parentElement;
+        if (hp.children.length <= 2) {
+          hp.classList.add('cart-clean-header');
+        }
+      }
+
+      var listWrap = modalBox.querySelector('.cart-clean-list');
+      var rows = [];
+
+      Array.prototype.slice.call(modalBox.querySelectorAll('div, li, p')).forEach(function (el) {
+        if (el === modalBox || el.contains(titleEl) || titleEl.contains(el)) return;
+        if (el.classList.contains('cart-clean-list') || el.classList.contains('cart-clean-footer') || el.classList.contains('cart-clean-box')) return;
+
+        var btns = el.querySelectorAll('button');
+        var txt = (el.textContent || '').trim();
+        if (btns.length === 1 && txt.length > 0 && txt.length < 180 && !/итого/i.test(txt) && !/корзина/i.test(txt)) {
+          var btn = btns[0];
+          var bTxt = (btn.textContent || '').trim();
+          if (bTxt === '×' || bTxt === '✕' || bTxt === '✖' || bTxt.toLowerCase() === 'x' || /удалить/i.test(bTxt)) {
+            el.classList.add('cart-clean-row');
+            btn.classList.add('cart-clean-del');
+            rows.push(el);
+
+            var nonBtnChildren = Array.prototype.slice.call(el.children).filter(function (c) { return c !== btn; });
+            if (nonBtnChildren.length === 0 && el.childNodes.length >= 2 && !el.querySelector('.cart-clean-name')) {
+              var parts = [];
+              Array.prototype.forEach.call(el.childNodes, function (n) {
+                if (n.nodeType === 3) {
+                  var t = n.textContent.trim();
+                  if (t) parts.push(t);
+                }
+              });
+              if (parts.length >= 2) {
+                var textCol = document.createElement('div');
+                var nDiv = document.createElement('div');
+                nDiv.className = 'cart-clean-name';
+                nDiv.textContent = parts[0];
+                var cDiv = document.createElement('div');
+                cDiv.className = 'cart-clean-calc';
+                cDiv.textContent = parts.slice(1).join(' ');
+                textCol.appendChild(nDiv);
+                textCol.appendChild(cDiv);
+
+                Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+                  if (n !== btn) el.removeChild(n);
+                });
+                el.insertBefore(textCol, btn);
+              }
+            }
+          }
+        }
+      });
+
+      if (rows.length > 0 && !listWrap) {
+        listWrap = document.createElement('div');
+        listWrap.className = 'cart-clean-list';
+        rows[0].parentNode.insertBefore(listWrap, rows[0]);
+        rows.forEach(function (r) { listWrap.appendChild(r); });
+      }
+
+      var totalEl = null;
+      var noteEl = null;
+      Array.prototype.slice.call(modalBox.querySelectorAll('div, p')).forEach(function (el) {
+        if (el.contains(titleEl) || titleEl.contains(el)) return;
+        var txt = (el.textContent || '').trim();
+        if (/^итого\s*:/i.test(txt) && txt.length < 80) {
+          totalEl = el;
+          el.classList.add('cart-clean-total');
+        } else if (/для подтверждения/i.test(txt) && txt.length < 240) {
+          noteEl = el;
+          el.classList.add('cart-clean-box');
+        }
+      });
+
+      if ((totalEl || noteEl) && !modalBox.querySelector('.cart-clean-footer')) {
+        var footer = document.createElement('div');
+        footer.className = 'cart-clean-footer';
+        var anchor = totalEl || noteEl;
+        anchor.parentNode.insertBefore(footer, anchor);
+        if (totalEl) footer.appendChild(totalEl);
+        if (noteEl) footer.appendChild(noteEl);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', prettifyCart);
+    } else {
+      prettifyCart();
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(prettifyCart, 50);
+    });
+  })();
+</script>
+
+
+</body>
+</html>
