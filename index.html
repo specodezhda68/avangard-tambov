@@ -1132,6 +1132,7 @@ let products = [...window.INITIAL_PRODUCTS];
 let activeCat = "Все товары";
 let statusFilter = "all";
 let searchQuery = "";
+let catalogError = "";
 let isAdmin = false;
 let cart = [];
 
@@ -1193,8 +1194,11 @@ function renderGrid() {
   document.getElementById("shownCount").textContent = `Показано ${list.length} из ${products.length} товаров`;
 
   if (list.length === 0) {
+    const emptyText = catalogError
+      ? catalogError
+      : `В этой категории пока нет товаров.${isAdmin ? ' Нажмите «+ Добавить товар» в админ-панели.' : ''}`;
     grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;text-align:center;color:#64748b;">
-      В этой категории пока нет товаров.${isAdmin ? ' Нажмите «+ Добавить товар» в админ-панели.' : ''}
+      ${emptyText}
     </div>`;
     return;
   }
@@ -1419,8 +1423,8 @@ renderGrid();
   if (window.__SB_BEST_SYNC_SINGLE__) return;
   window.__SB_BEST_SYNC_SINGLE__ = true;
 
-  const SB_BASE = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_BASE = "https://supa-proxy.a96094765.workers.dev/rest/v1/products";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = {
     "apikey": SB_KEY,
     "Authorization": "Bearer " + SB_KEY,
@@ -1441,12 +1445,19 @@ renderGrid();
   const DEPT_TO_CAT = Object.fromEntries(Object.entries(CAT_TO_DEPT).map(([k, v]) => [v, k]));
 
   function fromRow(x){
+    const rawStatus = String(x.status || "").trim().toLowerCase();
+    const isOrder = rawStatus === "order" || rawStatus === "под заказ";
+    const oldPriceRaw = x.old_price;
+    const oldPrice = oldPriceRaw === null || oldPriceRaw === undefined || oldPriceRaw === ""
+      ? null
+      : Number(oldPriceRaw);
     return {
       id: String(x.id),
       category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
       title: x.title || x.name || "Без названия",
       price: Number(x.price) || 0,
-      status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
+      oldPrice: Number.isFinite(oldPrice) ? oldPrice : null,
+      status: isOrder ? "Под заказ" : "В наличии",
       desc: x.desc || x.short_desc || "",
       img: x.img || x.photo || "",
       hidden: Boolean(x.hidden)
@@ -1454,11 +1465,17 @@ renderGrid();
   }
 
   function toPayload(item){
+    const rawStatus = String(item.status || "").trim().toLowerCase();
+    const oldPriceRaw = item.oldPrice;
+    const oldPrice = oldPriceRaw === null || oldPriceRaw === undefined || oldPriceRaw === ""
+      ? null
+      : Number(oldPriceRaw);
     return {
       name: item.title,
       dept: CAT_TO_DEPT[item.category] || "shoes",
       price: Number(item.price) || 0,
-      status: item.status || "В наличии",
+      old_price: Number.isFinite(oldPrice) ? oldPrice : null,
+      status: (rawStatus === "order" || rawStatus === "под заказ") ? "order" : "in",
       short_desc: item.desc || "",
       photo: item.img || "",
       hidden: Boolean(item.hidden)
@@ -1467,10 +1484,18 @@ renderGrid();
 
   async function loadFromSupabase(){
     try {
-      const r = await fetch(SB_BASE + "?select=*&order=id.asc", { headers: SB_HDR });
-      if (!r.ok) return;
+      const r = await fetch(SB_BASE + "?select=id,name,dept,price,old_price,status,short_desc,photo,hidden&order=id.asc", { headers: SB_HDR, cache: "no-store" });
+      if (!r.ok) {
+        catalogError = "Не удалось загрузить каталог (HTTP " + r.status + "). Обновите страницу через несколько секунд.";
+        if (typeof renderGrid === "function") renderGrid();
+        return;
+      }
       const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined") return;
+      if (!Array.isArray(rows) || typeof products === "undefined") {
+        catalogError = "Сервер вернул каталог в неожиданном формате.";
+        if (typeof renderGrid === "function") renderGrid();
+        return;
+      }
       const seen = new Set();
       const list = [];
       for (const row of rows) {
@@ -1482,9 +1507,12 @@ renderGrid();
       }
       products.length = 0;
       products.push(...list);
+      catalogError = "";
       if (typeof renderCats === "function") renderCats();
       if (typeof renderGrid === "function") renderGrid();
     } catch (e) {
+      catalogError = "Не удалось связаться с сервером каталога. Проверьте интернет и обновите страницу.";
+      if (typeof renderGrid === "function") renderGrid();
       console.warn("Supabase load error:", e);
     }
   }
@@ -1571,120 +1599,6 @@ renderGrid();
     document.addEventListener("DOMContentLoaded", () => setTimeout(loadFromSupabase, 50));
   } else {
     setTimeout(loadFromSupabase, 50);
-  }
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_EXACT_SYNC__) return;
-  window.__SB_EXACT_SYNC__ = true;
-
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  const DEPT_TO_CAT = {
-    "shoes": "Спецобувь",
-    "fire": "Огнетушители и пож. инвентарь",
-    "winter": "Зима и демисезон",
-    "summer": "Рабочая форма (Лето)",
-    "welder": "Одежда сварщика",
-    "signal": "Сигнальная и влагостойкая",
-    "siz": "СИЗ и перчатки",
-    "med": "Медицина и HoReCa"
-  };
-
-  async function applyExactCatalog(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined") return;
-
-      const fresh = rows
-        .filter(x => x && !x.hidden)
-        .map(x => ({
-          id: String(x.id),
-          category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
-          title: x.title || x.name || "Без названия",
-          price: Number(x.price) || 0,
-          status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
-          desc: x.desc || x.short_desc || "",
-          img: x.img || x.photo || "",
-          hidden: false
-        }));
-
-      products.length = 0;
-      products.push(...fresh);
-
-      if (typeof renderCats === "function") renderCats();
-      if (typeof renderGrid === "function") renderGrid();
-    } catch (e) {
-      console.warn("Exact sync error:", e);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(applyExactCatalog, 80));
-  } else {
-    setTimeout(applyExactCatalog, 80);
-  }
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_EXACT_SYNC__) return;
-  window.__SB_EXACT_SYNC__ = true;
-
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  const DEPT_TO_CAT = {
-    "shoes": "Спецобувь",
-    "fire": "Огнетушители и пож. инвентарь",
-    "winter": "Зима и демисезон",
-    "summer": "Рабочая форма (Лето)",
-    "welder": "Одежда сварщика",
-    "signal": "Сигнальная и влагостойкая",
-    "siz": "СИЗ и перчатки",
-    "med": "Медицина и HoReCa"
-  };
-
-  async function applyExactCatalog(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined") return;
-
-      const fresh = rows
-        .filter(x => x && !x.hidden)
-        .map(x => ({
-          id: String(x.id),
-          category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
-          title: x.title || x.name || "Без названия",
-          price: Number(x.price) || 0,
-          status: x.status === "Под заказ" ? "Под заказ" : "В наличии",
-          desc: x.desc || x.short_desc || "",
-          img: x.img || x.photo || "",
-          hidden: false
-        }));
-
-      products.length = 0;
-      products.push(...fresh);
-
-      if (typeof renderCats === "function") renderCats();
-      if (typeof renderGrid === "function") renderGrid();
-    } catch (e) {
-      console.warn("Exact sync error:", e);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(applyExactCatalog, 80));
-  } else {
-    setTimeout(applyExactCatalog, 80);
   }
 })();
 </script>
@@ -1783,8 +1697,8 @@ setTimeout(sanitizeCards, 600);
   if (window.__SB_FIX_MODAL_DESC__) return;
   window.__SB_FIX_MODAL_DESC__ = true;
 
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
   function cleanDesc(v){
@@ -1889,8 +1803,8 @@ setTimeout(sanitizeCards, 600);
   if (window.__SB_OBS_MODAL_DESC__) return;
   window.__SB_OBS_MODAL_DESC__ = true;
 
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
   let dbCacheByTitle = new Map();
@@ -1977,8 +1891,8 @@ setTimeout(sanitizeCards, 600);
   if (window.__SB_DIRECT_DESC_V3__) return;
   window.__SB_DIRECT_DESC_V3__ = true;
 
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
   let sbRowsCache = [];
@@ -2076,8 +1990,8 @@ setTimeout(sanitizeCards, 600);
   if (window.__SB_SHOWDETAILS_PATCHED__) return;
   window.__SB_SHOWDETAILS_PATCHED__ = true;
 
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
   function cleanDesc(v){
@@ -2141,8 +2055,8 @@ setTimeout(sanitizeCards, 600);
 </script>
 <script>
 (function(){
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
   function cleanTxt(v){
@@ -2213,8 +2127,8 @@ setTimeout(sanitizeCards, 600);
 if (window.__SB_DESC_V4__) return;
 window.__SB_DESC_V4__ = true;
 
-const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=*&order=id.asc";
-const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
 const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
 
 function cleanStr(v){
@@ -2276,8 +2190,8 @@ setTimeout(syncDesc, 150);
 </script>
 <script>
 (function(){
-  const SB_URL = "https://xoijdseyfxcfzktjcnml.supabase.co/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk";
+  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
+  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const SB_HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
   const STYLE_ID = "clean-short-desc-style";
   const ATTR_MARK = "data-clean-short-desc";

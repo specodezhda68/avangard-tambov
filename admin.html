@@ -470,81 +470,6 @@ document.getElementById('exportBtn').onclick = () => {
 </script>
 <script>
 (function(){
-  const SB_U="https://supa-proxy.a96094765.workers.dev/rest/v1/products";
-  const SB_K="sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_H={"apikey":SB_K,"Authorization":"Bearer "+SB_K,"Content-Type":"application/json","Prefer":"return=representation"};
-
-  window.sbLoadProducts = async function(){
-    try {
-      const r = await fetch(SB_U + "?select=*&order=id.asc", {headers: SB_H});
-      if(!r.ok) return null;
-      const rows = await r.json();
-      if(!Array.isArray(rows)) return null;
-      return rows.map(x => ({
-        id: x.id,
-        name: x.name || "",
-        dept: x.dept || "fire",
-        price: Number(x.price) || 0,
-        oldPrice: x.old_price ?? "",
-        photo: x.photo || "",
-        status: x.status || "in",
-        shortDesc: x.short_desc || "",
-        hidden: Boolean(x.hidden)
-      }));
-    } catch(e){ console.warn(e); return null; }
-  };
-
-  window.sbSaveAll = async function(arr){
-    if(!Array.isArray(arr)) return;
-    const ex = await fetch(SB_U + "?select=id", {headers: SB_H});
-    if(ex.ok){
-      const oldRows = await ex.json();
-      for(const row of oldRows){
-        await fetch(SB_U + "?id=eq." + row.id, {method:"DELETE", headers: SB_H});
-      }
-    }
-    const payload = arr.map(p => ({
-      name: String(p.name || p.title || "Товар").trim(),
-      dept: String(p.dept || p.category || "fire").trim(),
-      price: Number(p.price) || 0,
-      old_price: (p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== "") ? Number(p.oldPrice) : null,
-      photo: String(p.photo || p.image || "").trim(),
-      status: String(p.status || "in").trim(),
-      short_desc: String(p.short_desc || p.shortDesc || p.desc || "").trim(),
-      hidden: Boolean(p.hidden)
-    }));
-    for(let i=0; i<payload.length; i+=50){
-      const chunk = payload.slice(i, i+50);
-      const ir = await fetch(SB_U, {method:"POST", headers:SB_H, body:JSON.stringify(chunk)});
-      if(!ir.ok) throw new Error(await ir.text());
-    }
-  };
-
-  window.addEventListener("DOMContentLoaded", async () => {
-    const cloudItems = await window.sbLoadProducts();
-    if(cloudItems && cloudItems.length > 0 && typeof items !== "undefined"){
-      items.length = 0;
-      items.push(...cloudItems);
-      if(typeof renderAll === "function") renderAll();
-    }
-    document.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button, a");
-      if(!btn) return;
-      if(false){
-        try {
-          await window.sbSaveAll(items);
-          if(typeof toast === "function") toast("Сохранено в Supabase!");
-        } catch(err){
-          console.error(err);
-          alert("Ошибка Supabase: " + err.message);
-        }
-      }
-    }, true);
-  });
-})();
-</script>
-<script>
-(function(){
   const U = "https://supa-proxy.a96094765.workers.dev/rest/v1/products";
   const K = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
   const H = { "apikey": K, "Authorization": "Bearer " + K, "Content-Type": "application/json", "Prefer": "return=representation" };
@@ -712,6 +637,8 @@ document.getElementById('exportBtn').onclick = () => {
           dept: x.dept || "fire",
           category: x.category || x.dept || "Огнетушители и пож. инвентарь",
           price,
+          old_price: x.old_price ?? null,
+          oldPrice: x.old_price ?? null,
           photo: x.photo || x.img || "",
           img: x.photo || x.img || "",
           status,
@@ -726,7 +653,7 @@ document.getElementById('exportBtn').onclick = () => {
         arr.length = 0;
         arr.push(...mapped);
       }
-      for (const fn of ["renderList", "renderProducts", "renderAdmin", "renderCatalog", "render"]) {
+      for (const fn of ["renderAll", "renderList", "renderProducts", "renderAdmin", "renderCatalog", "render"]) {
         if (typeof window[fn] === "function") {
           try { window[fn](); } catch (_) {}
         }
@@ -775,11 +702,18 @@ document.getElementById('exportBtn').onclick = () => {
       const price = Number(it.price) || 0;
       const status = String(it.status || "В наличии");
       const sig = it.id ? ("id:" + it.id) : ("tmp:" + Math.random()); if (seenLocal.has(sig)) continue; seenLocal.add(sig);
+      const oldPriceRaw = (it.oldPrice !== undefined && it.oldPrice !== null && it.oldPrice !== "")
+        ? it.oldPrice
+        : it.old_price;
+      const oldPrice = (oldPriceRaw === undefined || oldPriceRaw === null || oldPriceRaw === "")
+        ? null
+        : Number(oldPriceRaw);
       uniqueLocal.push({
         id: numId(it.id),
         name,
         dept: String(it.dept || it.category || "fire"),
         price,
+        old_price: Number.isFinite(oldPrice) ? oldPrice : null,
         photo: String(it.photo || it.img || ""),
         status,
         short_desc: cleanDescText(it.short_desc || it.shortDesc || it.desc || ""),
@@ -794,6 +728,7 @@ document.getElementById('exportBtn').onclick = () => {
         name: item.name,
         dept: item.dept,
         price: item.price,
+        old_price: item.old_price,
         photo: item.photo,
         status: item.status,
         short_desc: item.short_desc,
@@ -944,7 +879,7 @@ document.getElementById('exportBtn').onclick = () => {
 
   async function restoreDescriptions(){
     try {
-      const r = await fetch(SB_BASE + "?select=*&order=id.asc", { headers: SB_HDR, cache: "no-store" });
+      const r = await fetch(SB_BASE + "?select=id,name,short_desc&order=id.asc", { headers: SB_HDR, cache: "no-store" });
       const rows = r.ok ? await r.json() : [];
       const list = getList();
       let drafts = {};
@@ -974,7 +909,7 @@ document.getElementById('exportBtn').onclick = () => {
       }
 
       if (changed) {
-        for (const fn of ["renderList", "renderProducts", "renderAdmin", "render"]) {
+        for (const fn of ["renderAll", "renderList", "renderProducts", "renderAdmin", "render"]) {
           if (typeof window[fn] === "function") {
             try { window[fn](); } catch (_) {}
           }
@@ -1117,7 +1052,7 @@ document.getElementById('exportBtn').onclick = () => {
 <script>
 (function() {
   const SB_URL = 'https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc';
-  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvaWpkc2V5ZnhjZnprdGpjbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDQwNTYsImV4cCI6MjExMzA4MDA1Nn0.-P6wcqENP5jOQNDkq1ND2m3ZWnRfkBe6xR3ve7PuNmk';
+  const SB_KEY = 'sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC';
 
   // 1. При сохранении (POST в Supabase) подставляем текст напрямую из #fShort
   const _origFetch = window.fetch;
