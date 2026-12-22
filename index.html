@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -1109,13 +1109,14 @@
   </div>
 </div>
 
+
 <!-- ДАННЫЕ КАТАЛОГА -->
 <script id="CATALOG_DATA">
 window.INITIAL_PRODUCTS = [];
 </script>
 
 <script>
-const ADMIN_PASS = "1234";
+const CATALOG_URL = "./products.json";
 const CATEGORIES = [
   { id: "Все товары", name: "Все товары", sub: "Полная витрина", ico: "📦" },
   { id: "Спецобувь", name: "Спецобувь", sub: "Сапоги, ботинки, берцы", ico: "🥾" },
@@ -1127,1226 +1128,308 @@ const CATEGORIES = [
   { id: "СИЗ и перчатки", name: "СИЗ и перчатки", sub: "Очки, каски, перчатки", ico: "🥽" },
   { id: "Медицина и HoReCa", name: "Медицина и HoReCa", sub: "Медкостюмы, халаты", ico: "🩺" }
 ];
+const DEPT_TO_CAT = {
+  shoes: "Спецобувь",
+  fire: "Огнетушители и пож. инвентарь",
+  winter: "Зима и демисезон",
+  summer: "Рабочая форма (Лето)",
+  welder: "Одежда сварщика",
+  signal: "Сигнальная и влагостойкая",
+  siz: "СИЗ и перчатки",
+  med: "Медицина и HoReCa"
+};
+const CART_STORAGE_KEY = "specodezhda_tambov_cart_state_v1";
 
-let products = [...window.INITIAL_PRODUCTS];
+let products = [];
 let activeCat = "Все товары";
 let statusFilter = "all";
 let searchQuery = "";
 let catalogError = "";
-let isAdmin = false;
+let isCatalogLoading = true;
 let cart = [];
 
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function jsArg(value) {
+  return String(value == null ? "" : value).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
+}
 function toast(msg) {
   const t = document.getElementById("toast");
+  if (!t) return;
   t.textContent = msg;
   t.style.display = "block";
   clearTimeout(t._t);
-  t._t = setTimeout(() => t.style.display = "none", 2200);
+  t._t = setTimeout(() => { t.style.display = "none"; }, 2200);
 }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function formatPrice(p) { return p > 0 ? p.toLocaleString("ru-RU") + " ₽" : "Уточнить в магазине"; }
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("open");
+}
+function formatPrice(p) {
+  return p > 0 ? Number(p).toLocaleString("ru-RU") + " ₽" : "Уточнить в магазине";
+}
+function cleanText(v) {
+  return String(v == null ? "" : v).trim();
+}
+function fromRow(x) {
+  const rawStatus = String(x.status || "").trim().toLowerCase();
+  const isOrder = rawStatus === "order" || rawStatus === "под заказ";
+  const oldRaw = x.old_price;
+  const oldPrice = oldRaw === null || oldRaw === undefined || oldRaw === "" ? null : Number(oldRaw);
+  const id = String(x.id == null ? "" : x.id);
+  const title = cleanText(x.title || x.name || "Без названия") || "Без названия";
+  const desc = cleanText(x.desc || x.short_desc || x.shortDesc || "");
+  return {
+    id: id,
+    category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
+    title: title,
+    price: Number(x.price) || 0,
+    oldPrice: Number.isFinite(oldPrice) && oldPrice > 0 ? oldPrice : null,
+    status: isOrder ? "Под заказ" : "В наличии",
+    desc: desc,
+    short_desc: desc,
+    img: x.img || x.photo || "",
+    hidden: Boolean(x.hidden)
+  };
+}
 
 function renderCats() {
   const bar = document.getElementById("catsBar");
+  if (!bar) return;
   bar.innerHTML = CATEGORIES.map(cat => {
     const cnt = cat.id === "Все товары" ? products.length : products.filter(p => p.category === cat.id).length;
-    return `<button class="cat-tile ${activeCat === cat.id ? 'active' : ''}" onclick="setCat('${cat.id}')">
-      <div class="cat-ico">${cat.ico}</div>
-      <div class="cat-text">
-        <div class="cat-title">${cat.name}</div>
-        <div class="cat-sub">${cat.sub}</div>
-      </div>
-      <span class="cat-cnt">${cnt}</span>
-    </button>`;
+    return '<button class="cat-tile ' + (activeCat === cat.id ? 'active' : '') + '" onclick="setCat(\'' + jsArg(cat.id) + '\')">' +
+      '<div class="cat-ico">' + cat.ico + '</div>' +
+      '<div class="cat-text"><div class="cat-title">' + esc(cat.name) + '</div><div class="cat-sub">' + esc(cat.sub) + '</div></div>' +
+      '<span class="cat-cnt">' + cnt + '</span></button>';
   }).join("");
 }
 
 function setCat(cat) {
   activeCat = cat;
-  document.getElementById("sectionTitle").textContent = cat === "Все товары" ? "Каталог товаров в наличии (г. Тамбов)" : cat;
+  const titleEl = document.getElementById("sectionTitle");
+  if (titleEl) titleEl.textContent = cat === "Все товары" ? "Каталог товаров в наличии (г. Тамбов)" : cat;
   renderCats();
   renderGrid();
 }
-
 function setStatusFilter(st, btn) {
   statusFilter = st;
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
+  if (btn) btn.classList.add("active");
   renderGrid();
 }
 
 function renderGrid() {
   const grid = document.getElementById("productsGrid");
+  if (!grid) return;
   const q = searchQuery.toLowerCase().trim();
-  const sort = document.getElementById("sortSelect").value;
+  const sortEl = document.getElementById("sortSelect");
+  const sort = sortEl ? sortEl.value : "default";
+  const countEl = document.getElementById("shownCount");
+
+  if (isCatalogLoading) {
+    if (countEl) countEl.textContent = "Загрузка каталога…";
+    grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;text-align:center;color:#64748b;">Загружаем каталог товаров…</div>';
+    return;
+  }
+  if (catalogError && products.length === 0) {
+    if (countEl) countEl.textContent = "Каталог не загружен";
+    grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid #fecaca;border-radius:16px;padding:32px;text-align:center;color:#991b1b;">' +
+      '<div style="font-size:16px;font-weight:800;margin-bottom:8px;">Не удалось загрузить каталог товаров</div>' +
+      '<div style="color:#64748b;margin-bottom:14px;">' + esc(catalogError) + '</div>' +
+      '<button class="btn btn-primary" onclick="loadCatalog()">Повторить загрузку</button></div>';
+    return;
+  }
 
   let list = products.filter(p => {
     const matchCat = activeCat === "Все товары" || p.category === activeCat;
     const matchSt = statusFilter === "all" || p.status === statusFilter;
-    const matchQ = !q || p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
+    const hay = (p.title + " " + (p.desc || "") + " " + (p.category || "")).toLowerCase();
+    const matchQ = !q || hay.includes(q);
     return matchCat && matchSt && matchQ;
   });
-
-  if (sort === "price-asc") list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+  if (sort === "price-asc") list.sort((a, b) => (a.price || 999999999) - (b.price || 999999999));
   if (sort === "price-desc") list.sort((a, b) => (b.price || 0) - (a.price || 0));
-
-  document.getElementById("shownCount").textContent = `Показано ${list.length} из ${products.length} товаров`;
+  if (countEl) countEl.textContent = "Показано " + list.length + " из " + products.length + " товаров";
 
   if (list.length === 0) {
-    const emptyText = catalogError
-      ? catalogError
-      : `В этой категории пока нет товаров.${isAdmin ? ' Нажмите «+ Добавить товар» в админ-панели.' : ''}`;
-    grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;text-align:center;color:#64748b;">
-      ${emptyText}
-    </div>`;
+    grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;text-align:center;color:#64748b;">В этой категории пока нет товаров по вашему запросу.</div>';
     return;
   }
 
   grid.innerHTML = list.map(p => {
     const inStock = p.status === "В наличии";
+    const pid = jsArg(p.id);
     const imgHtml = p.img
-      ? `<img src="${p.img}" alt="${p.title}" onerror="this.outerHTML='<span>Без фото</span>'">`
-      : `<span>Без фото</span>`;
-    return `
-      <div class="card">
-        <div class="card-top">
-          <span class="badge ${inStock ? 'b-in' : 'b-ord'}">${inStock ? '✓ В наличии (г. Тамбов)' : '🕒 Под заказ (г. Тамбов)'}</span>
-          <span class="badge b-cat">${p.category}</span>
-        </div>
-        <div class="card-img" onclick="showDetails('${p.id}')">
-          ${imgHtml}
-          <div class="img-pill">📷 Фото и описание</div>
-        </div>
-        <div>
-          <div class="card-title" onclick="showDetails('${p.id}')">${p.title}</div>
-          <div class="card-desc">${p.desc || ""}</div>
-        </div>
-        <div class="card-specs">
-          <div><span class="dot">•</span>Группа: ${p.category}</div>
-          <div><span class="dot">•</span>Статус: ${p.status}</div>
-          <div><span class="dot">•</span>Самовывоз: г. Тамбов, ул. К. Маркса, 246</div>
-        </div>
-        <div class="card-foot">
-          <div class="${p.price > 0 ? 'price' : 'price-ask'}">${formatPrice(p.price)}</div>
-          <div class="btns">
-            <button class="btn btn-light" onclick="showDetails('${p.id}')">Подробнее</button>
-            ${inStock && p.price > 0
-              ? `<button class="btn btn-primary" onclick="addToCart('${p.id}')">В корзину</button>`
-              : `<button class="btn btn-warn" onclick="showDetails('${p.id}')">Узнать<br>цену</button>`}
-          </div>
-        </div>
-        ${isAdmin ? `
-        <div class="admin-card-actions">
-          <button class="btn btn-light" style="flex:1;" onclick="openEdit('${p.id}')">✏️ Изменить</button>
-          <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">🗑</button>
-        </div>` : ''}
-      </div>
-    `;
+      ? '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.outerHTML=\'<span>Без фото</span>\'">'
+      : '<span>Без фото</span>';
+    const oldHtml = p.oldPrice && p.oldPrice > 0
+      ? '<div style="font-size:12px;color:#94a3b8;text-decoration:line-through;font-weight:600;">' + esc(formatPrice(p.oldPrice)) + '</div>'
+      : '';
+    return '<div class="card">' +
+      '<div class="card-top">' +
+        '<span class="badge ' + (inStock ? 'b-in' : 'b-ord') + '">' + (inStock ? '✓ В наличии (г. Тамбов)' : '🕒 Под заказ (г. Тамбов)') + '</span>' +
+        '<span class="badge b-cat">' + esc(p.category) + '</span>' +
+      '</div>' +
+      '<div class="card-img" onclick="showDetails(\'' + pid + '\')">' + imgHtml + '<div class="img-pill">📷 Фото и описание</div></div>' +
+      '<div>' +
+        '<div class="card-title" onclick="showDetails(\'' + pid + '\')">' + esc(p.title) + '</div>' +
+        '<div class="card-desc">' + esc(p.desc || "") + '</div>' +
+      '</div>' +
+      '<div class="card-specs">' +
+        '<div><span class="dot">•</span>Группа: ' + esc(p.category) + '</div>' +
+        '<div><span class="dot">•</span>Статус: ' + esc(p.status) + '</div>' +
+        '<div><span class="dot">•</span>Самовывоз: г. Тамбов, ул. К. Маркса, 246</div>' +
+      '</div>' +
+      '<div class="card-foot">' +
+        '<div><div class="' + (p.price > 0 ? 'price' : 'price-ask') + '">' + esc(formatPrice(p.price)) + '</div>' + oldHtml + '</div>' +
+        '<div class="btns">' +
+          '<button class="btn btn-light" onclick="showDetails(\'' + pid + '\')">Подробнее</button>' +
+          (inStock && p.price > 0
+            ? '<button class="btn btn-primary" onclick="addToCart(\'' + pid + '\')">В корзину</button>'
+            : '<button class="btn btn-warn" onclick="showDetails(\'' + pid + '\')">Узнать<br>цену</button>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }).join("");
 }
 
 function showDetails(id) {
-  const p = products.find(x => x.id === id);
+  const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
-  document.getElementById("detailsBody").innerHTML = `
-    <div style="margin-bottom:8px;">
-      <span class="badge ${p.status === 'В наличии' ? 'b-in' : 'b-ord'}">${p.status}</span>
-      <span class="badge b-cat">${p.category}</span>
-    </div>
-    <h3 style="margin:6px 0 10px;">${p.title}</h3>
-    ${p.img ? `<div style="text-align:center;margin-bottom:12px;"><img src="${p.img}" style="max-height:220px;max-width:100%;object-fit:contain;" onerror="this.remove()"></div>` : ''}
-      <p id="sb-modal-desc" style="color:#475569;font-size:14px;white-space:pre-line;">${(p.short_desc || p.shortDesc || p.desc || p.description || "").toString().trim() || "Описание уточняйте в магазине."}</p>
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:14px 0;font-size:14px;">
-      <div><strong>Цена:</strong> ${formatPrice(p.price)}</div>
-      <div><strong>Адрес:</strong> г. Тамбов, ул. Карла Маркса, 246</div>
-      <div><strong>Телефон:</strong> <a href="tel:+74752539614" style="color:#1d4ed8;font-weight:700;">+7 (4752) 53-96-14</a></div>
-    </div>
-    ${p.status === 'В наличии' && p.price > 0
-      ? `<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="addToCart('${p.id}');closeModal('detailsModal')">Добавить в корзину</button>`
-      : `<a class="btn btn-warn" style="display:block;text-align:center;text-decoration:none;padding:12px;" href="tel:+74752539614">Позвонить в магазин</a>`}
-  `;
+  const oldHtml = p.oldPrice && p.oldPrice > 0
+    ? '<div><strong>Старая цена:</strong> <span style="text-decoration:line-through;color:#94a3b8;">' + esc(formatPrice(p.oldPrice)) + '</span></div>'
+    : '';
+  document.getElementById("detailsBody").innerHTML =
+    '<div style="margin-bottom:8px;"><span class="badge ' + (p.status === 'В наличии' ? 'b-in' : 'b-ord') + '">' + esc(p.status) + '</span> ' +
+    '<span class="badge b-cat">' + esc(p.category) + '</span></div>' +
+    '<h3 style="margin:6px 0 10px;">' + esc(p.title) + '</h3>' +
+    (p.img ? '<div style="text-align:center;margin-bottom:12px;"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" style="max-height:220px;max-width:100%;object-fit:contain;" onerror="this.remove()"></div>' : '') +
+    '<p id="sb-modal-desc" style="color:#475569;font-size:14px;white-space:pre-line;">' + esc((p.desc || p.short_desc || "").trim() || "Описание уточняйте в магазине.") + '</p>' +
+    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:14px 0;font-size:14px;">' +
+      '<div><strong>Цена:</strong> ' + esc(formatPrice(p.price)) + '</div>' + oldHtml +
+      '<div><strong>Адрес:</strong> г. Тамбов, ул. Карла Маркса, 246</div>' +
+      '<div><strong>Телефон:</strong> <a href="tel:+74752539614" style="color:#1d4ed8;font-weight:700;">+7 (4752) 53-96-14</a></div>' +
+    '</div>' +
+    (p.status === 'В наличии' && p.price > 0
+      ? '<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="addToCart(\'' + jsArg(p.id) + '\', window.selectedModalQty || 1);closeModal(\'detailsModal\')">Добавить в корзину</button>'
+      : '<a class="btn btn-warn" style="display:block;text-align:center;text-decoration:none;padding:12px;" href="tel:+74752539614">Позвонить в магазин</a>');
   openModal("detailsModal");
 }
 
-const CART_STORAGE_KEY = "specodezhda_tambov_cart_state_v1";
-
 function saveNativeCart() {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-  } catch (e) {}
+  try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
 }
-
 function loadNativeCart() {
   try {
     const rawSaved = localStorage.getItem(CART_STORAGE_KEY);
     if (!rawSaved) return;
     const parsed = JSON.parse(rawSaved);
-    if (Array.isArray(parsed)) {
-      cart = parsed;
-    }
+    if (Array.isArray(parsed)) cart = parsed.filter(c => c && c.id != null && Number(c.qty) > 0);
   } catch (e) {}
 }
-
-function addToCart(id) {
-  const p = products.find(x => x.id === id);
+function addToCart(id, qty) {
+  const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
-  const ex = cart.find(c => c.id === id);
-  if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+  const addQty = Math.max(1, parseInt(qty, 10) || 1);
+  const ex = cart.find(c => String(c.id) === String(p.id));
+  if (ex) ex.qty = (Number(ex.qty) || 1) + addQty; else cart.push({ ...p, id: p.id, qty: addQty });
+  window.selectedModalQty = 1;
   saveNativeCart();
   updateCartUI();
   toast("Добавлено: " + p.title);
 }
-
 function updateCartUI() {
   saveNativeCart();
   const countEl = document.getElementById("cartCount");
-  if (countEl) {
-    countEl.textContent = cart.reduce((s, c) => s + (c.qty || 1), 0);
-  }
+  if (countEl) countEl.textContent = cart.reduce((s, c) => s + (Number(c.qty) || 1), 0);
 }
-
-const __el_openCartBtn = document.getElementById("openCartBtn"); if (__el_openCartBtn) __el_openCartBtn.onclick = () => {
+function renderCart() {
   const body = document.getElementById("cartBody");
+  if (!body) return;
   if (cart.length === 0) {
-    body.innerHTML = `<p style="color:#64748b;">Корзина пуста.</p>`;
-  } else {
-    const sum = cart.reduce((s, c) => s + (c.price || 0) * (c.qty || 1), 0);
-    body.innerHTML = cart.map(c => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;">
-        <div><strong>${c.title}</strong><div style="font-size:12px;color:#64748b;">${c.qty} × ${formatPrice(c.price)}</div></div>
-        <button class="btn btn-light" onclick="removeCart('${c.id}')">×</button>
-      </div>
-    `).join("") + `<div style="margin-top:14px;font-size:18px;font-weight:800;">Итого: ${sum.toLocaleString("ru-RU")} ₽</div>
-    <p style="font-size:13px;color:#475569;">Для подтверждения позвоните <a href="tel:+74752539614">+7 (4752) 53-96-14</a> или приезжайте в магазин: г. Тамбов, ул. К. Маркса, 246.</p>`;
+    body.innerHTML = '<p style="color:#64748b;">Корзина пуста.</p>';
+    return;
   }
-  openModal("cartModal");
-};
-
+  const sum = cart.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 1), 0);
+  body.innerHTML = cart.map(c =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;">' +
+      '<div><strong>' + esc(c.title) + '</strong><div style="font-size:12px;color:#64748b;">' + (Number(c.qty) || 1) + ' × ' + esc(formatPrice(c.price)) + '</div></div>' +
+      '<button class="btn btn-light" onclick="removeCart(\'' + jsArg(c.id) + '\')">×</button>' +
+    '</div>'
+  ).join("") +
+  '<div style="margin-top:14px;font-size:18px;font-weight:800;">Итого: ' + sum.toLocaleString("ru-RU") + ' ₽</div>' +
+  '<p style="font-size:13px;color:#475569;">Для подтверждения позвоните <a href="tel:+74752539614">+7 (4752) 53-96-14</a> или приезжайте в магазин: г. Тамбов, ул. К. Маркса, 246.</p>';
+}
 function removeCart(id) {
-  cart = cart.filter(c => c.id !== id);
+  cart = cart.filter(c => String(c.id) !== String(id));
   saveNativeCart();
   updateCartUI();
-  const openBtn = document.getElementById("openCartBtn");
-  if (openBtn) openBtn.click();
+  renderCart();
 }
+
+async function loadCatalog() {
+  isCatalogLoading = true;
+  catalogError = "";
+  renderCats();
+  renderGrid();
+  try {
+    const response = await fetch("./products.json?v=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("неожиданный формат файла");
+    const seen = new Set();
+    const list = [];
+    for (const row of rows) {
+      if (!row || typeof row !== "object" || row.hidden) continue;
+      const item = fromRow(row);
+      if (!item.id || seen.has(item.id)) continue;
+      seen.add(item.id);
+      list.push(item);
+    }
+    products = list;
+    catalogError = "";
+    isCatalogLoading = false;
+    renderCats();
+    renderGrid();
+  } catch (e) {
+    isCatalogLoading = false;
+    catalogError = "Файл каталога products.json временно недоступен. Проверьте подключение к интернету и обновите страницу.";
+    console.warn("Ошибка загрузки каталога:", e);
+    renderCats();
+    renderGrid();
+  }
+}
+
+const __openCartBtn = document.getElementById("openCartBtn");
+if (__openCartBtn) __openCartBtn.onclick = () => { renderCart(); openModal("cartModal"); };
+const __searchInput = document.getElementById("searchInput");
+if (__searchInput) __searchInput.oninput = (e) => { searchQuery = e.target.value; renderGrid(); };
 
 loadNativeCart();
 updateCartUI();
-
-document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value; renderGrid(); };
-
-/* АДМИНКА */
-const __adminFab = document.getElementById("adminFab"); if (__adminFab) __adminFab.onclick = () => {
-  if (isAdmin) return;
-  const pass = prompt("Введите пароль администратора (по умолчанию 1234):");
-  if (pass === ADMIN_PASS) {
-    isAdmin = true;
-    document.getElementById("adminPanel").classList.add("open");
-    renderGrid();
-    toast("Режим админки включён");
-  } else if (pass !== null) alert("Неверный пароль");
-};
-const __adminExitBtn = document.getElementById("adminExitBtn"); if (__adminExitBtn) __adminExitBtn.onclick = () => {
-  isAdmin = false;
-  document.getElementById("adminPanel").classList.remove("open");
-  renderGrid();
-};
-const __el_adminAddBtn = document.getElementById("adminAddBtn"); if (__el_adminAddBtn) __el_adminAddBtn.onclick = () => {
-  document.getElementById("editTitle").textContent = "Добавить товар";
-  document.getElementById("editForm").reset();
-  document.getElementById("fId").value = "";
-  openModal("editModal");
-};
-function openEdit(id) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById("editTitle").textContent = "Редактировать товар";
-  document.getElementById("fId").value = p.id;
-  document.getElementById("fTitle").value = p.title;
-  document.getElementById("fCat").value = p.category;
-  document.getElementById("fPrice").value = p.price;
-  document.getElementById("fStatus").value = p.status;
-  document.getElementById("fDesc").value = p.desc || "";
-  document.getElementById("fImg").value = p.img || "";
-  openModal("editModal");
-}
-function deleteProduct(id) {
-  if (!confirm("Удалить этот товар?")) return;
-  products = products.filter(p => p.id !== id);
-  renderCats(); renderGrid();
-  toast("Товар удалён");
-}
-document.getElementById("fImgFile").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => { document.getElementById("fImg").value = reader.result; };
-  reader.readAsDataURL(file);
-};
-document.getElementById("editForm").onsubmit = (e) => {
-  e.preventDefault();
-  const id = document.getElementById("fId").value || ("id_" + Date.now());
-  const item = {
-    id,
-    title: document.getElementById("fTitle").value.trim(),
-    category: document.getElementById("fCat").value,
-    price: parseInt(document.getElementById("fPrice").value, 10) || 0,
-    status: document.getElementById("fStatus").value,
-    desc: document.getElementById("fDesc").value.trim(),
-    img: document.getElementById("fImg").value.trim()
-  };
-  const idx = products.findIndex(p => p.id === id);
-  if (idx >= 0) products[idx] = item; else products.unshift(item);
-  closeModal("editModal");
-  renderCats(); renderGrid();
-  toast("Товар сохранён! Нажмите «Скачать готовый index.html».");
-};
-const __el_adminExportBtn = document.getElementById("adminExportBtn"); if (__el_adminExportBtn) __el_adminExportBtn.onclick = () => {
-  const clone = document.documentElement.cloneNode(true);
-  clone.querySelector("#adminPanel").classList.remove("open");
-  clone.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
-  clone.querySelector("#CATALOG_DATA").textContent = "\nwindow.INITIAL_PRODUCTS = " + JSON.stringify(products, null, 2) + ";\n";
-  const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "index.html";
-  a.click();
-  toast("Файл index.html скачан!");
-};
-
 renderCats();
 renderGrid();
+loadCatalog();
+
+window.loadCatalog = loadCatalog;
+window.setCat = setCat;
+window.setStatusFilter = setStatusFilter;
+window.renderGrid = renderGrid;
+window.showDetails = showDetails;
+window.addToCart = addToCart;
+window.removeCart = removeCart;
 </script>
-<script>
-(function(){
-  if (window.__SB_BEST_SYNC_SINGLE__) return;
-  window.__SB_BEST_SYNC_SINGLE__ = true;
-
-  const SB_BASE = "https://supa-proxy.a96094765.workers.dev/rest/v1/products";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = {
-    "apikey": SB_KEY,
-    "Authorization": "Bearer " + SB_KEY,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
-
-  const CAT_TO_DEPT = {
-    "Спецобувь": "shoes",
-    "Огнетушители и пож. инвентарь": "fire",
-    "Зима и демисезон": "winter",
-    "Рабочая форма (Лето)": "summer",
-    "Одежда сварщика": "welder",
-    "Сигнальная и влагостойкая": "signal",
-    "СИЗ и перчатки": "siz",
-    "Медицина и HoReCa": "med"
-  };
-  const DEPT_TO_CAT = Object.fromEntries(Object.entries(CAT_TO_DEPT).map(([k, v]) => [v, k]));
-
-  function fromRow(x){
-    const rawStatus = String(x.status || "").trim().toLowerCase();
-    const isOrder = rawStatus === "order" || rawStatus === "под заказ";
-    const oldPriceRaw = x.old_price;
-    const oldPrice = oldPriceRaw === null || oldPriceRaw === undefined || oldPriceRaw === ""
-      ? null
-      : Number(oldPriceRaw);
-    return {
-      id: String(x.id),
-      category: x.category || DEPT_TO_CAT[x.dept] || x.dept || "Спецобувь",
-      title: x.title || x.name || "Без названия",
-      price: Number(x.price) || 0,
-      oldPrice: Number.isFinite(oldPrice) ? oldPrice : null,
-      status: isOrder ? "Под заказ" : "В наличии",
-      desc: x.desc || x.short_desc || "",
-      img: x.img || x.photo || "",
-      hidden: Boolean(x.hidden)
-    };
-  }
-
-  function toPayload(item){
-    const rawStatus = String(item.status || "").trim().toLowerCase();
-    const oldPriceRaw = item.oldPrice;
-    const oldPrice = oldPriceRaw === null || oldPriceRaw === undefined || oldPriceRaw === ""
-      ? null
-      : Number(oldPriceRaw);
-    return {
-      name: item.title,
-      dept: CAT_TO_DEPT[item.category] || "shoes",
-      price: Number(item.price) || 0,
-      old_price: Number.isFinite(oldPrice) ? oldPrice : null,
-      status: (rawStatus === "order" || rawStatus === "под заказ") ? "order" : "in",
-      short_desc: item.desc || "",
-      photo: item.img || "",
-      hidden: Boolean(item.hidden)
-    };
-  }
-
-  async function loadFromSupabase(){
-    try {
-      const r = await fetch(SB_BASE + "?select=id,name,dept,price,old_price,status,short_desc,photo,hidden&order=id.asc", { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) {
-        catalogError = "Не удалось загрузить каталог (HTTP " + r.status + "). Обновите страницу через несколько секунд.";
-        if (typeof renderGrid === "function") renderGrid();
-        return;
-      }
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined") {
-        catalogError = "Сервер вернул каталог в неожиданном формате.";
-        if (typeof renderGrid === "function") renderGrid();
-        return;
-      }
-      const seen = new Set();
-      const list = [];
-      for (const row of rows) {
-        if (row.hidden) continue;
-        const item = fromRow(row);
-        if (seen.has(item.id)) continue;
-        seen.add(item.id);
-        list.push(item);
-      }
-      products.length = 0;
-      products.push(...list);
-      catalogError = "";
-      if (typeof renderCats === "function") renderCats();
-      if (typeof renderGrid === "function") renderGrid();
-    } catch (e) {
-      catalogError = "Не удалось связаться с сервером каталога. Проверьте интернет и обновите страницу.";
-      if (typeof renderGrid === "function") renderGrid();
-      console.warn("Supabase load error:", e);
-    }
-  }
-
-  let isSaving = false;
-  const editForm = document.getElementById("editForm");
-  if (editForm) {
-    editForm.addEventListener("submit", async function(e){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (isSaving) return;
-      isSaving = true;
-
-      try {
-        const rawId = document.getElementById("fId").value.trim();
-        const isEdit = Boolean(rawId);
-        const item = {
-          id: rawId || ("prod_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-          title: document.getElementById("fTitle").value.trim(),
-          category: document.getElementById("fCat").value,
-          price: parseInt(document.getElementById("fPrice").value, 10) || 0,
-          status: document.getElementById("fStatus").value,
-          desc: document.getElementById("fDesc").value.trim(),
-          img: document.getElementById("fImg").value.trim(),
-          hidden: false
-        };
-
-        let saved = item;
-        if (isEdit) {
-          const r = await fetch(SB_BASE + "?id=eq." + encodeURIComponent(rawId), {
-            method: "PATCH",
-            headers: SB_HDR,
-            body: JSON.stringify(toPayload(item))
-          });
-          if (r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr) && arr[0]) saved = fromRow(arr[0]);
-          }
-        } else {
-          const r = await fetch(SB_BASE, {
-            method: "POST",
-            headers: SB_HDR,
-            body: JSON.stringify(toPayload(item))
-          });
-          if (r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr) && arr[0]) saved = fromRow(arr[0]);
-          }
-        }
-
-        products = products.filter(p => String(p.id) !== String(saved.id));
-        products.unshift(saved);
-
-        if (typeof closeModal === "function") closeModal("editModal");
-        if (typeof renderCats === "function") renderCats();
-        if (typeof renderGrid === "function") renderGrid();
-        if (typeof toast === "function") toast("Сохранено в базу");
-      } catch (err) {
-        console.warn("Supabase save error:", err);
-        if (typeof toast === "function") toast("Ошибка сохранения");
-      } finally {
-        isSaving = false;
-      }
-    }, true);
-  }
-
-  window.deleteProduct = async function(id){
-    if (!confirm("Удалить этот товар?")) return;
-    try {
-      await fetch(SB_BASE + "?id=eq." + encodeURIComponent(String(id)), {
-        method: "DELETE",
-        headers: SB_HDR
-      });
-    } catch (e) {
-      console.warn("Supabase delete error:", e);
-    }
-    products = products.filter(p => String(p.id) !== String(id));
-    if (typeof renderCats === "function") renderCats();
-    if (typeof renderGrid === "function") renderGrid();
-    if (typeof toast === "function") toast("Товар удалён");
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(loadFromSupabase, 50));
-  } else {
-    setTimeout(loadFromSupabase, 50);
-  }
-})();
-</script>
-<script>
-(function(){
-if (window.__SB_CLEAN_CARD_DESC__) return;
-window.__SB_CLEAN_CARD_DESC__ = true;
-
-function sanitizeCards(){
-if (typeof products !== "undefined" && Array.isArray(products)) {
-  for (const p of products) {
-    if (!p || typeof p.desc !== "string") continue;
-    p.desc = p.desc
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-}
-
-const cards = document.querySelectorAll(".card, .product-card, .item-card, article");
-cards.forEach((card) => {
-  card.querySelectorAll("p, div, span, small").forEach((el) => {
-    if (el.children.length > 0) return;
-    const t = (el.textContent || "").trim();
-    if (/^(В наличии|Под заказ)\s*[•|].*Редактировать/i.test(t) || /Редактировать\s*[•|]\s*[×✕🗑]/i.test(t)) {
-      el.textContent = t
-        .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-        .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-        .trim();
-    }
-  });
-});
-}
-
-const origRender = window.renderGrid;
-if (typeof origRender === "function") {
-window.renderGrid = function(){
-  sanitizeCards();
-  const res = origRender.apply(this, arguments);
-  sanitizeCards();
-  return res;
-};
-}
-setTimeout(sanitizeCards, 150);
-setTimeout(sanitizeCards, 600);
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_MODAL_CLEAN_ESC__) return;
-  window.__SB_MODAL_CLEAN_ESC__ = true;
-
-  function findOpenModal(){
-    const els = document.querySelectorAll("[class*='modal'], [class*='popup'], [id*='modal'], [id*='popup']");
-    for (const el of els) {
-      if (el.id === "map-section") continue;
-      const st = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      if (st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0 && r.width > 150 && r.height > 150) {
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function triggerClose(modal){
-    if (!modal) return;
-    const btn = modal.querySelector("button, [role='button']");
-    const closeBtn = Array.from(modal.querySelectorAll("button, [role='button']")).find(b => {
-      const txt = (b.textContent || "").trim();
-      const cls = (b.className || "").toString().toLowerCase();
-      return txt === "×" || txt === "✕" || cls.includes("close");
-    }) || btn;
-    if (closeBtn) closeBtn.click();
-    modal.classList.remove("open", "active", "show");
-  }
-
-  document.addEventListener("click", function(e){
-    const modal = findOpenModal();
-    if (!modal) return;
-    if (e.target === modal) {
-      triggerClose(modal);
-    }
-  });
-
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape") {
-      const modal = findOpenModal();
-      if (modal) triggerClose(modal);
-    }
-  });
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_FIX_MODAL_DESC__) return;
-  window.__SB_FIX_MODAL_DESC__ = true;
-
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  function cleanDesc(v){
-    return String(v || "")
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-
-  async function syncDescriptionsFromDb(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
-
-      const byId = new Map();
-      const byTitle = new Map();
-      for (const row of rows) {
-        const d = cleanDesc(row.short_desc ?? row.shortDesc ?? row.desc ?? "");
-        if (row.id !== undefined && row.id !== null) byId.set(String(row.id), d);
-        const titleKey = String(row.name || row.title || "").trim().toLowerCase();
-        if (titleKey) byTitle.set(titleKey, d);
-      }
-
-      let changed = false;
-      for (const p of products) {
-        if (!p) continue;
-        const dbDesc = byId.get(String(p.id)) ?? byTitle.get(String(p.title || p.name || "").trim().toLowerCase());
-        const finalDesc = cleanDesc(dbDesc || p.short_desc || p.shortDesc || p.desc || "");
-        if (finalDesc && p.desc !== finalDesc) {
-          p.desc = finalDesc;
-          p.short_desc = finalDesc;
-          p.shortDesc = finalDesc;
-          changed = true;
-        }
-      }
-      if (changed && typeof renderGrid === "function") {
-        renderGrid();
-      }
-    } catch (e) {
-      console.warn("Desc sync error:", e);
-    }
-  }
-
-  function injectDescIntoOpenModal(titleText){
-    if (typeof products === "undefined" || !Array.isArray(products)) return;
-    const normTitle = String(titleText || "").trim().toLowerCase();
-    const item = products.find(p => String(p.title || p.name || "").trim().toLowerCase() === normTitle)
-      || products.find(p => normTitle && String(p.title || p.name || "").trim().toLowerCase().includes(normTitle));
-    const descVal = cleanDesc(item ? (item.desc || item.short_desc || item.shortDesc || "") : "");
-    if (!descVal) return;
-
-    const modals = Array.from(document.querySelectorAll("*")).filter(el => {
-      const st = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0 && r.width > 200 && r.height > 150 && (st.position === "fixed" || /modal|popup|dialog/i.test(String(el.className || "") + " " + String(el.id || "")));
-    });
-
-    for (const m of modals) {
-      const nodes = Array.from(m.querySelectorAll("p, div, span"));
-      for (const n of nodes) {
-        if (n.children.length > 0) continue;
-        const t = (n.textContent || "").trim();
-        if (/описание уточняйте в магазине/i.test(t) || t === descVal) {
-          n.textContent = descVal;
-          return;
-        }
-      }
-      const priceBlock = Array.from(m.querySelectorAll("p, div")).find(el => /цена\s*:/i.test(el.textContent || ""));
-      if (priceBlock && priceBlock.parentElement) {
-        let descBox = m.querySelector("[data-sb-desc-box='1']");
-        if (!descBox) {
-          descBox = document.createElement("p");
-          descBox.setAttribute("data-sb-desc-box", "1");
-          descBox.style.margin = "10px 0 12px";
-          descBox.style.lineHeight = "1.45";
-          priceBlock.parentElement.insertBefore(descBox, priceBlock);
-        }
-        descBox.textContent = descVal;
-        return;
-      }
-    }
-  }
-
-  document.addEventListener("click", function(e){
-    const trigger = e.target.closest("button, a, .card, .product-card, [onclick]");
-    if (!trigger) return;
-    const card = trigger.closest(".card, .product-card, article") || trigger;
-    const heading = card.querySelector("h3, h4, .title, .name, strong");
-    const titleText = heading ? heading.textContent.trim() : "";
-    setTimeout(() => injectDescIntoOpenModal(titleText), 40);
-    setTimeout(() => injectDescIntoOpenModal(titleText), 180);
-  }, true);
-
-  window.addEventListener("DOMContentLoaded", () => setTimeout(syncDescriptionsFromDb, 120));
-  setTimeout(syncDescriptionsFromDb, 400);
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_OBS_MODAL_DESC__) return;
-  window.__SB_OBS_MODAL_DESC__ = true;
-
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  let dbCacheByTitle = new Map();
-  let dbCacheById = new Map();
-
-  function cleanText(v){
-    return String(v || "")
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-
-  async function refreshDbCache(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows)) return;
-      const byT = new Map();
-      const byI = new Map();
-      for (const row of rows) {
-        const d = cleanText(row.short_desc ?? row.shortDesc ?? row.desc ?? "");
-        const title = String(row.name || row.title || "").trim().toLowerCase();
-        if (d && title) byT.set(title, d);
-        if (d && row.id !== undefined && row.id !== null) byI.set(String(row.id), d);
-      }
-      dbCacheByTitle = byT;
-      dbCacheById = byI;
-    } catch (_) {}
-  }
-
-  function getDescForTitle(title){
-    const key = String(title || "").trim().toLowerCase();
-    if (typeof products !== "undefined" && Array.isArray(products)) {
-      const p = products.find(x => String(x.title || x.name || "").trim().toLowerCase() === key)
-        || products.find(x => key && String(x.title || x.name || "").trim().toLowerCase().includes(key));
-      if (p) {
-        const fromArr = cleanText(p.short_desc || p.shortDesc || p.desc || "");
-        if (fromArr) return fromArr;
-        if (p.id !== undefined && dbCacheById.has(String(p.id))) return dbCacheById.get(String(p.id));
-      }
-    }
-    if (key && dbCacheByTitle.has(key)) return dbCacheByTitle.get(key);
-    return "";
-  }
-
-  function applyToVisibleModals(){
-    const nodes = Array.from(document.querySelectorAll("*"));
-    for (const el of nodes) {
-      if (el.children.length > 0) continue;
-      const txt = (el.textContent || "").trim();
-      if (!/описание уточняйте в магазине/i.test(txt)) continue;
-
-      const modal = el.closest("[class*='modal'], [class*='popup'], [class*='dialog'], [id*='modal'], [id*='popup']") || el.parentElement;
-      if (!modal) continue;
-
-      const heading = modal.querySelector("h1, h2, h3, h4, .modal-title, .title");
-      const title = heading ? heading.textContent.trim() : "";
-      const realDesc = getDescForTitle(title);
-      if (realDesc) {
-        el.textContent = realDesc;
-      }
-    }
-  }
-
-  refreshDbCache();
-  setInterval(refreshDbCache, 5000);
-
-  const observer = new MutationObserver(() => {
-    applyToVisibleModals();
-  });
-  observer.observe(document.body || document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-
-  setTimeout(applyToVisibleModals, 100);
-  setTimeout(applyToVisibleModals, 500);
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_DIRECT_DESC_V3__) return;
-  window.__SB_DIRECT_DESC_V3__ = true;
-
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  let sbRowsCache = [];
-
-  function pickDesc(obj){
-    if (!obj || typeof obj !== "object") return "";
-    const raw = obj.short_desc ?? obj.shortDesc ?? obj.desc ?? obj.description ?? "";
-    return String(raw || "")
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-
-  async function fetchSbNow(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return [];
-      const data = await r.json();
-      if (Array.isArray(data)) {
-        sbRowsCache = data;
-        if (typeof products !== "undefined" && Array.isArray(products)) {
-          for (const p of products) {
-            const match = data.find(row =>
-              (row.id !== undefined && String(row.id) === String(p.id)) ||
-              (String(row.name || row.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
-            );
-            const d = pickDesc(match);
-            if (d) {
-              p.desc = d;
-              p.short_desc = d;
-              p.shortDesc = d;
-            }
-          }
-        }
-      }
-      return sbRowsCache;
-    } catch (_) {
-      return sbRowsCache;
-    }
-  }
-
-  function findDescByTitle(title){
-    const t = String(title || "").trim().toLowerCase();
-    if (!t) return "";
-
-    if (typeof products !== "undefined" && Array.isArray(products)) {
-      const p = products.find(x => String(x.title || x.name || "").trim().toLowerCase() === t)
-        || products.find(x => String(x.title || x.name || "").trim().toLowerCase().includes(t));
-      const d1 = pickDesc(p);
-      if (d1) return d1;
-    }
-
-    const r = sbRowsCache.find(x => String(x.name || x.title || "").trim().toLowerCase() === t)
-      || sbRowsCache.find(x => String(x.name || x.title || "").trim().toLowerCase().includes(t));
-    return pickDesc(r);
-  }
-
-  function replacePlaceholderInDom(){
-    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    let node;
-    while ((node = walker.nextNode())) {
-      if (/описание уточняйте в магазине/i.test(node.nodeValue || "")) {
-        textNodes.push(node);
-      }
-    }
-    if (!textNodes.length) return;
-
-    for (const tn of textNodes) {
-      const parent = tn.parentElement;
-      const container = parent ? (parent.closest("div, section, article, aside") || parent) : null;
-      const heading = container ? container.querySelector("h1, h2, h3, h4, .title, .modal-title") : null;
-      const title = heading ? heading.textContent.trim() : "";
-      const desc = findDescByTitle(title) || (sbRowsCache.length ? pickDesc(sbRowsCache[sbRowsCache.length - 1]) : "");
-      if (desc) {
-        tn.nodeValue = desc;
-      }
-    }
-  }
-
-  fetchSbNow().then(replacePlaceholderInDom);
-
-  document.addEventListener("click", function(){
-    fetchSbNow().then(replacePlaceholderInDom);
-    setTimeout(replacePlaceholderInDom, 60);
-    setTimeout(replacePlaceholderInDom, 250);
-  }, true);
-
-  const obs = new MutationObserver(() => replacePlaceholderInDom());
-  obs.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
-})();
-</script>
-<script>
-(function(){
-  if (window.__SB_SHOWDETAILS_PATCHED__) return;
-  window.__SB_SHOWDETAILS_PATCHED__ = true;
-
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  function cleanDesc(v){
-    return String(v || "")
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-
-  async function refreshDescriptions(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
-
-      for (const p of products) {
-        const match = rows.find(row =>
-          (row.id !== undefined && String(row.id) === String(p.id)) ||
-          (String(row.name || row.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
-        );
-        const d = cleanDesc(match ? (match.short_desc || match.shortDesc || match.desc || "") : (p.desc || p.short_desc || ""));
-        if (d) {
-          p.desc = d;
-          p.short_desc = d;
-        }
-      }
-      if (typeof renderGrid === "function") renderGrid();
-    } catch (_) {}
-  }
-
-  const origShowDetails = window.showDetails;
-  if (typeof origShowDetails === "function") {
-    window.showDetails = function(id){
-      if (typeof products !== "undefined" && Array.isArray(products)) {
-        const p = products.find(x => String(x.id) === String(id));
-        if (p) {
-          const d = cleanDesc(p.short_desc || p.shortDesc || p.desc || "");
-          if (d) p.desc = d;
-        }
-      }
-      const res = origShowDetails.apply(this, arguments);
-      setTimeout(() => {
-        const descEl = document.getElementById("sb-modal-desc");
-        if (descEl && typeof products !== "undefined" && Array.isArray(products)) {
-          const p = products.find(x => String(x.id) === String(id));
-          const d = cleanDesc(p ? (p.short_desc || p.shortDesc || p.desc || "") : "");
-          if (d) descEl.textContent = d;
-        }
-      }, 20);
-      return res;
-    };
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(refreshDescriptions, 120));
-  } else {
-    setTimeout(refreshDescriptions, 120);
-  }
-})();
-</script>
-<script>
-(function(){
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-  function cleanTxt(v){
-    return String(v || "")
-      .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-      .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-      .trim();
-  }
-
-  async function pullDescriptions(){
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
-
-      let updated = false;
-      for (const p of products) {
-        const row = rows.find(x =>
-          (x.id !== undefined && String(x.id) === String(p.id)) ||
-          (String(x.name || x.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
-        );
-        const d = cleanTxt(row ? (row.short_desc || row.shortDesc || row.desc || row.description || "") : (p.desc || p.short_desc || ""));
-        if (d && p.desc !== d) {
-          p.desc = d;
-          p.short_desc = d;
-          updated = true;
-        }
-      }
-      if (updated && typeof renderGrid === "function") renderGrid();
-    } catch (_) {}
-  }
-
-  const baseShowDetails = window.showDetails;
-  if (typeof baseShowDetails === "function" && !baseShowDetails.__sbWrapped) {
-    const wrapped = function(id){
-      if (typeof products !== "undefined" && Array.isArray(products)) {
-        const p = products.find(x => String(x.id) === String(id));
-        if (p) {
-          const d = cleanTxt(p.short_desc || p.shortDesc || p.desc || p.description || "");
-          if (d) p.desc = d;
-        }
-      }
-      const out = baseShowDetails.apply(this, arguments);
-      setTimeout(() => {
-        const box = document.getElementById("sb-modal-desc");
-        if (box && typeof products !== "undefined" && Array.isArray(products)) {
-          const p = products.find(x => String(x.id) === String(id));
-          const d = cleanTxt(p ? (p.short_desc || p.shortDesc || p.desc || p.description || "") : "");
-          if (d) box.textContent = d;
-        }
-      }, 30);
-      return out;
-    };
-    wrapped.__sbWrapped = true;
-    window.showDetails = wrapped;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(pullDescriptions, 100));
-  } else {
-    setTimeout(pullDescriptions, 100);
-  }
-})();
-</script>
-<script>
-(function(){
-if (window.__SB_DESC_V4__) return;
-window.__SB_DESC_V4__ = true;
-
-const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-
-function cleanStr(v){
-return String(v || "")
-  .replace(/^(В наличии|Под заказ)\s*[•|]\s*[^•|]+\s*[•|]\s*\d[\d\s]*\s*₽\s*[•|]?\s*/i, "")
-  .replace(/\s*[•|]?\s*Редактировать\s*[•|]?\s*[×✕🗑]?\s*$/i, "")
-  .trim();
-}
-
-async function syncDesc(){
-try {
-  const r = await fetch(SB_URL, { headers: SB_HDR, cache: "no-store" });
-  if (!r.ok) return;
-  const rows = await r.json();
-  if (!Array.isArray(rows) || typeof products === "undefined" || !Array.isArray(products)) return;
-
-  let changed = false;
-  for (const p of products) {
-    const match = rows.find(x =>
-      (x.id !== undefined && String(x.id) === String(p.id)) ||
-      (String(x.name || x.title || "").trim().toLowerCase() === String(p.title || p.name || "").trim().toLowerCase())
-    );
-    const d = cleanStr(match ? (match.short_desc || match.shortDesc || match.desc || match.description || "") : (p.desc || p.short_desc || ""));
-    if (d && cleanStr(p.desc) !== d) {
-      p.desc = d;
-      p.short_desc = d;
-      changed = true;
-    }
-  }
-  if (changed && typeof renderGrid === "function") renderGrid();
-} catch (_) {}
-}
-
-const orig = window.showDetails;
-if (typeof orig === "function") {
-window.showDetails = function(id){
-  if (typeof products !== "undefined" && Array.isArray(products)) {
-    const p = products.find(x => String(x.id) === String(id));
-    if (p) {
-      const d = cleanStr(p.short_desc || p.shortDesc || p.desc || p.description || "");
-      if (d) p.desc = d;
-    }
-  }
-  const res = orig.apply(this, arguments);
-  setTimeout(() => {
-    const el = document.getElementById("sb-desc-view");
-    if (el && typeof products !== "undefined" && Array.isArray(products)) {
-      const p = products.find(x => String(x.id) === String(id));
-      const d = cleanStr(p ? (p.short_desc || p.shortDesc || p.desc || p.description || "") : "");
-      if (d) el.textContent = d;
-    }
-  }, 25);
-  return res;
-};
-}
-
-setTimeout(syncDesc, 150);
-})();
-</script>
-<script>
-(function(){
-  const SB_URL = "https://supa-proxy.a96094765.workers.dev/rest/v1/products?select=id,name,short_desc&order=id.asc";
-  const SB_KEY = "sb_publishable_bWzSUTkMid8mqVNDjUggBQ_BaTb4nUC";
-  const SB_HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY };
-  const STYLE_ID = "clean-short-desc-style";
-  const ATTR_MARK = "data-clean-short-desc";
-
-  function isTemplateLine(v) {
-    const s = String(v || "").trim();
-    if (!s) return false;
-    if (/^(В наличии|Под заказ)\s*[•·|]/i.test(s)) return true;
-    if (/Цена по запросу/i.test(s) && /[•·|]/.test(s)) return true;
-    return false;
-  }
-
-  function pickClean(...vals) {
-    for (const v of vals) {
-      const s = String(v || "").trim();
-      if (s && !isTemplateLine(s)) return s;
-    }
-    return "";
-  }
-
-  function ensureStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-    style.textContent = `
-      .clean-short-desc-box {
-        margin: 8px 0 10px;
-        padding: 8px 11px;
-        border-left: 3px solid #2563eb;
-        border-radius: 8px;
-        background: #f8fafc;
-        color: #1e293b;
-        font-size: 13px;
-        line-height: 1.45;
-        white-space: pre-line;
-        word-break: break-word;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function getDescMapFromLocalStorage() {
-    const map = new Map();
-    const keys = ["__clean_short_desc_v1__", "__sb_user_short_desc__", "__sb_desc_drafts__"];
-    for (const k of keys) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(k) || "{}");
-        if (raw && typeof raw === "object") {
-          for (const [name, val] of Object.entries(raw)) {
-            const clean = pickClean(val);
-            const normName = String(name || "").trim().toLowerCase();
-            if (normName && clean && !map.has(normName)) {
-              map.set(normName, clean);
-            }
-          }
-        }
-      } catch (_) {}
-    }
-    return map;
-  }
-
-  async function fetchDbMap() {
-    const byId = new Map();
-    const byName = new Map();
-    try {
-      const r = await fetch(SB_URL, { headers: SB_HEADERS, cache: "no-store" });
-      if (!r.ok) return { byId, byName };
-      const rows = await r.json();
-      if (!Array.isArray(rows)) return { byId, byName };
-      for (const row of rows) {
-        const clean = pickClean(row.short_desc);
-        if (!clean) continue;
-        if (row.id != null) byId.set(String(row.id), clean);
-        const normName = String(row.name || "").trim().toLowerCase();
-        if (normName) byName.set(normName, clean);
-      }
-    } catch (_) {}
-    return { byId, byName };
-  }
-
-  function findProductForCard(card, list, byId, byName, lsMap) {
-    const titleEl = card.querySelector("h1, h2, h3, h4, [class*='title' i], [class*='name' i]");
-    const rawTitle = titleEl ? String(titleEl.textContent || "").trim() : "";
-    const normTitle = rawTitle.toLowerCase();
-
-    let matched = null;
-    if (Array.isArray(list) && normTitle) {
-      matched = list.find(p => String(p.name || p.title || "").trim().toLowerCase() === normTitle) || null;
-    }
-
-    const idKey = matched && matched.id != null ? String(matched.id) : "";
-    const desc = pickClean(
-      idKey && byId.get(idKey),
-      normTitle && byName.get(normTitle),
-      matched && matched.short_desc,
-      matched && matched.shortDesc,
-      normTitle && lsMap.get(normTitle),
-      matched && matched.desc
-    );
-
-    if (matched && desc) {
-      matched.short_desc = desc;
-      matched.shortDesc = desc;
-      matched.desc = desc;
-    }
-
-    return { titleEl, desc };
-  }
-
-  function renderCleanDescriptions(dbMaps) {
-    ensureStyles();
-    const list = Array.isArray(window.products) ? window.products : [];
-    const lsMap = getDescMapFromLocalStorage();
-    const byId = dbMaps?.byId || new Map();
-    const byName = dbMaps?.byName || new Map();
-
-    const cards = document.querySelectorAll("article, .card, .product-card, [class*='product' i]");
-    for (const card of cards) {
-      if (card.querySelector("button, input, select, textarea") && !card.querySelector("h2, h3, h4, .title, .name")) {
-        continue;
-      }
-      const { titleEl, desc } = findProductForCard(card, list, byId, byName, lsMap);
-      if (!titleEl) continue;
-
-      let box = card.querySelector(`.clean-short-desc-box[${ATTR_MARK}="1"]`);
-      if (!desc) {
-        if (box) box.remove();
-        continue;
-      }
-
-      if (!box) {
-        box = document.createElement("div");
-        box.className = "clean-short-desc-box";
-        box.setAttribute(ATTR_MARK, "1");
-        titleEl.insertAdjacentElement("afterend", box);
-      }
-      if (box.textContent !== desc) {
-        box.textContent = desc;
-      }
-    }
-  }
-
-  let cachedMaps = { byId: new Map(), byName: new Map() };
-
-  async function refreshAll() {
-    cachedMaps = await fetchDbMap();
-    renderCleanDescriptions(cachedMaps);
-  }
-
-  refreshAll();
-  setInterval(() => renderCleanDescriptions(cachedMaps), 400);
-  // refreshAll interval paused until valid anon key/RLS is set
-})();
-</script>
-
 
 <script id="work-hours-script">
   (function () {
