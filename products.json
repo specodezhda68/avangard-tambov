@@ -1,17 +1,5 @@
 [
   {
-    "id": 107,
-    "created_at": "2026-12-22T18:40:36.405Z",
-    "name": "123",
-    "dept": "shoes",
-    "status": "in",
-    "hidden": false,
-    "price": 123,
-    "old_price": null,
-    "photo": "",
-    "short_desc": ""
-  },
-  {
     "id": 54,
     "dept": "fire",
     "name": "Огнетушитель ОП-4 АВСЕ",
