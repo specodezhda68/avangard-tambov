@@ -1,5 +1,17 @@
 [
   {
+    "id": 134,
+    "created_at": "2026-12-29T07:09:14.110Z",
+    "name": "Спецодежда витрина",
+    "dept": "vitrine",
+    "status": "in",
+    "hidden": false,
+    "price": 0,
+    "old_price": null,
+    "photo": "https://sun9-52.vkuserphoto.ru/s/v1/ig2/jJPl-sLKtg_wC8mv5HHDt4Y3hAYNmK1N5_IQhKMS1AjMD0nH6VOpzEymJeQ6ixDllzA8MBvk2O7TOYByX2JUDuBN.jpg?quality=95&crop=0,0,999,999&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,999x999&from=bu&u=g3dmkFTRYi2Ec2B4NgjlSTSyw-TaMEQRSFOy3dr83cE&cs=999x0",
+    "short_desc": ""
+  },
+  {
     "id": 133,
     "created_at": "2026-12-29T07:08:46.059Z",
     "name": "Спецодежда витрина",
