@@ -1,5 +1,17 @@
 [
   {
+    "id": 129,
+    "created_at": "2026-12-29T07:02:43.556Z",
+    "name": "Спецодежда",
+    "dept": "vitrine",
+    "status": "in",
+    "hidden": false,
+    "price": 0,
+    "old_price": null,
+    "photo": "https://sun9-85.vkuserphoto.ru/s/v1/ig2/dgtZIhNB5X04v73E6X2rYd1h7M372hratK1lzx5hmol6fDYuXZfLyg53contentGXuH33gORv9_RMqSxgEMVeIu1GH9_yA.jpg?quality=95&crop=0,0,2560,1440&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,2560x1440&from=bu&u=Ig4OrRvQyxVSO3OGmoQpI3sOMxKoBC57XBJPGzQHaMk&cs=640x0",
+    "short_desc": ""
+  },
+  {
     "id": 128,
     "created_at": "2026-12-29T06:50:05.722Z",
     "name": "Жилет спасательный",
