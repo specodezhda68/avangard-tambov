@@ -1,5 +1,17 @@
 [
   {
+    "id": 135,
+    "created_at": "2026-12-29T07:14:09.474Z",
+    "name": "Знаки пожарной безопасности",
+    "dept": "fire",
+    "status": "in",
+    "hidden": false,
+    "price": 50,
+    "old_price": null,
+    "photo": "https://sun9-4.vkuserphoto.ru/s/v1/ig2/SP1AXibnn2j_A3sA6t-hAlvhEeuH02vwVzkAvpxk1o740LdAWDEe27iHD3IcHc6NUaYUyH9tNAaFYkn-3PR8HxWub82ZGg.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&u=fDibOEZfYHhTxr59IMysAUpZX1avakdhmDR7mIKmr1E&cs=540x0",
+    "short_desc": ""
+  },
+  {
     "id": 134,
     "created_at": "2026-12-29T07:09:14.110Z",
     "name": "Спецодежда витрина",
