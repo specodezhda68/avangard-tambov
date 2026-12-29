@@ -1,5 +1,17 @@
 [
   {
+    "id": 132,
+    "created_at": "2026-12-29T07:05:08.734Z",
+    "name": "Огнетушители",
+    "dept": "fire",
+    "status": "in",
+    "hidden": false,
+    "price": 0,
+    "old_price": null,
+    "photo": "https://sun9-55.vkuserphoto.ru/s/v1/ig2/SsyK_K3-VLRqL3aatm1RYAs_IlGXszzwrkPMFYH9KjBxECBMbbyPEC91txP9yG8tWCUc392cV916znCzdDIAh-kG.jpg?quality=95&crop=0,200,1440,2160&as=32x48,48x72,72x108,108x162,160x240,240x360,360x540,480x720,540x810,640x960,720x1080,1080x1620,1280x1920,1440x2160&from=bu&u=zG9r9nZQA8WxdedZa0eHpmdwWYyaq4H03lHY9WAmIBc&cs=640x0",
+    "short_desc": ""
+  },
+  {
     "id": 131,
     "created_at": "2026-12-29T07:04:16.494Z",
     "name": "Спецодежда витрина",
