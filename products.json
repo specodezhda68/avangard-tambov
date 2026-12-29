@@ -3,7 +3,7 @@
     "id": 130,
     "created_at": "2026-12-29T07:03:15.018Z",
     "name": "Спецодежда витрина",
-    "dept": "fire",
+    "dept": "vitrine",
     "status": "in",
     "hidden": false,
     "price": 0,
