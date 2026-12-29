@@ -1,5 +1,17 @@
 [
   {
+    "id": 131,
+    "created_at": "2026-12-29T07:04:16.494Z",
+    "name": "Спецодежда витрина",
+    "dept": "fire",
+    "status": "in",
+    "hidden": false,
+    "price": 0,
+    "old_price": null,
+    "photo": "https://sun9-82.vkuserphoto.ru/s/v1/ig2/m9mPZHfUcRSDrAX8DA8lhg2oM6e_-BAok9HpMkXqOm7PaO_xcAO8ZDsscE6lsfA4CxGZTgcyvbPGIK64avj9FhM-.jpg?quality=95&crop=0,0,2560,1440&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,2560x1440&from=bu&u=lZMkWvGvw4XReT9gXt4xXS68wzUKFON29lPWy_u2vTE&cs=640x0",
+    "short_desc": ""
+  },
+  {
     "id": 130,
     "created_at": "2026-12-29T07:03:15.018Z",
     "name": "Спецодежда витрина",
